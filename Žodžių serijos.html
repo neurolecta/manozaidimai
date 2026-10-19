@@ -1,0 +1,423 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Žodžių serijos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;500&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Vienas centrinis langas: meniu → treniruotė → rezultatai. Žodis – didžiausias elementas. */
+:root {
+  --bg1: #E8F4FD; --bg2: #FDF2E9;
+  --card: #ffffff; --soft: #F3F6FA; --line: #E3E9F1;
+  --primary: #5B9BD5; --primary-dark: #4A89C4;
+  --success: #7CB87C; --success-dark: #5A9A5A;
+  --warning: #E8A87C; --danger: #D88888;
+  --text: #3D4852; --muted: #7D8B98; --word: #1A202C;
+  --mark: #C9623F;
+  --book: 'Literata', Georgia, 'Times New Roman', serif;
+  --ui: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg1: #16202B; --bg2: #221C18; --card: #1F2933; --soft: #27333F; --line: #34414E;
+  --primary: #7DB3E3; --primary-dark: #5B9BD5; --success: #6FAE6F; --success-dark: #4F8A4F;
+  --warning: #D9986C; --danger: #CC7A7A; --text: #D9E2EA; --muted: #93A1AE; --word: #F4F7FA; --mark: #F0956F;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg1: #16202B; --bg2: #221C18; --card: #1F2933; --soft: #27333F; --line: #34414E;
+  --primary: #7DB3E3; --primary-dark: #5B9BD5; --success: #6FAE6F; --success-dark: #4F8A4F;
+  --warning: #D9986C; --danger: #CC7A7A; --text: #D9E2EA; --muted: #93A1AE; --word: #F4F7FA; --mark: #F0956F;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  font-family: var(--ui); color: var(--text);
+  background: var(--bg1) linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%) fixed;
+  display: flex; align-items: center; justify-content: center; min-height: 100vh;
+  padding-block: 20px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font-family: var(--ui); }
+button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.panel { background: var(--card); border-radius: 28px; box-shadow: 0 20px 60px rgba(40, 80, 120, 0.14); }
+
+/* MENIU */
+#menu { width: 100%; max-width: 560px; padding: 36px clamp(20px, 5vw, 44px); text-align: center; }
+h1 { color: var(--primary); margin: 0 0 6px; font-size: 1.8rem; font-weight: 800; text-wrap: balance; }
+.subtitle { color: var(--muted); margin: 0 auto 26px; max-width: 40ch; line-height: 1.5; }
+.demo { font-family: var(--book); font-size: 1.15rem; color: var(--word); background: var(--soft);
+  border-radius: 14px; padding: 12px 16px; margin: 0 0 24px; line-height: 1.7; }
+.demo b { color: var(--mark); font-weight: 500; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.level-btn { border: 0; border-radius: 16px; padding: 16px 12px; cursor: pointer; background: var(--soft);
+  color: var(--text); display: grid; gap: 2px; transition: transform .2s, background .2s, color .2s; }
+.level-btn:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+.level-btn .n { font-size: 1.7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.level-btn .d { font-size: .85rem; opacity: .75; font-weight: 700; }
+.level-btn .e { font-family: var(--book); font-size: .9rem; opacity: .8; }
+.level-btn.mix { grid-column: 1 / -1; }
+
+/* TRENIRUOTĖ */
+#game { width: 100%; max-width: 820px; text-align: center; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.timer { font-size: 1.9rem; font-weight: 800; color: var(--primary); background: var(--card); padding: 10px 22px;
+  border-radius: 18px; box-shadow: 0 4px 15px rgba(0,0,0,.06); font-variant-numeric: tabular-nums; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.ctrl { background: var(--card); color: var(--text); border: 0; padding: 11px 16px; border-radius: 14px; cursor: pointer;
+  font-weight: 700; font-size: .95rem; box-shadow: 0 4px 15px rgba(0,0,0,.06); transition: transform .2s; }
+.ctrl:hover { transform: translateY(-2px); }
+.ctrl.on { background: var(--primary); color: #fff; }
+.ctrl.stop { background: var(--danger); color: #fff; }
+.ctrl.paused { background: var(--warning); color: #fff; }
+
+.stats { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.stat { background: var(--card); padding: 10px 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,.05); min-width: 110px; }
+.stat .v { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: .82rem; color: var(--muted); font-weight: 700; }
+.v.ok { color: var(--success); } .v.bad { color: var(--danger); } .v.tempo { color: var(--primary); }
+
+#card { padding: 34px clamp(16px, 4vw, 40px) 46px; position: relative; margin-bottom: 18px; overflow: hidden; }
+.series { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 34px; min-height: 24px; }
+.series .lbl { color: var(--muted); font-size: .85rem; font-weight: 700; margin-right: 6px; }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: var(--line); transition: background .25s, transform .25s; }
+.dot.done { background: var(--success); }
+.dot.now { background: var(--primary); transform: scale(1.25); }
+.newseries { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: var(--primary); color: #fff;
+  font-weight: 800; font-size: .85rem; padding: 4px 14px; border-radius: 999px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.newseries.show { opacity: 1; }
+
+#word { font-family: var(--book); font-weight: 400; color: var(--word); font-size: clamp(2.4rem, 9vw, 4.6rem);
+  min-height: 1.4em; line-height: 1.2; margin-bottom: 36px; display: flex; align-items: center; justify-content: center;
+  overflow-wrap: anywhere; letter-spacing: .01em; }
+.track { width: 100%; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; opacity: .5; }
+#bar { width: 100%; height: 100%; background: var(--primary); }
+
+.pause { position: absolute; inset: 0; background: var(--card); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; z-index: 5; }
+.pause .t { font-size: 1.5rem; color: var(--muted); font-weight: 800; }
+.pause .w { font-family: var(--book); font-size: 2.2rem; color: var(--text); background: var(--soft); padding: 12px 26px; border-radius: 15px; }
+
+.actions { display: flex; gap: 14px; justify-content: center; }
+.act { flex: 1; max-width: 350px; border: 0; border-radius: 20px; padding: 20px 26px; cursor: pointer; color: #fff;
+  font-size: 1.35rem; font-weight: 800; background: var(--success); box-shadow: 0 7px 0 var(--success-dark);
+  transition: transform .1s, box-shadow .1s; }
+.act:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--success-dark); }
+.act.skip { max-width: 190px; background: #94A3B8; box-shadow: 0 7px 0 #64748B; }
+.act.skip:active { box-shadow: 0 3px 0 #64748B; }
+.hint { margin-top: 18px; color: var(--muted); font-size: .9rem; }
+.key { display: inline-block; background: var(--card); padding: 3px 9px; border-radius: 6px; font-weight: 800; margin: 0 2px; }
+
+/* REZULTATAI */
+#results { width: 100%; max-width: 520px; padding: 44px clamp(20px, 5vw, 44px); text-align: center; }
+.r-title { font-size: 1.9rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+.r-sub { color: var(--muted); margin-bottom: 26px; font-weight: 700; }
+.r-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+.r-box { background: var(--soft); padding: 18px 8px; border-radius: 15px; }
+.r-box .v { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.r-box .l { color: var(--muted); font-size: .88rem; font-weight: 700; }
+.r-note { color: var(--muted); font-weight: 700; margin: -10px 0 24px; }
+.r-btn { background: var(--primary); color: #fff; border: 0; padding: 16px 36px; font-size: 1.15rem; border-radius: 15px; cursor: pointer; font-weight: 800; }
+
+@media (max-width: 600px) {
+  .top-bar { justify-content: center; }
+  .actions { flex-direction: column; align-items: stretch; }
+  .act, .act.skip { max-width: none; }
+  .r-grid { gap: 8px; }
+  .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div id="menu" class="panel">
+  <h1>Žodžių serijos</h1>
+  <p class="subtitle">Žodžiai rodomi serijomis po 6. Serijoje kartojasi ta pati žodžio dalis, keičiasi tik viena dalis. Kartais 5-as ar 6-as žodis netikėtai pasikeičia kitoje vietoje.</p>
+  <div class="demo">išlytė · aplytė · užlytė · palytė …</div>
+  <div class="level-grid" id="levels"></div>
+</div>
+
+<div id="game" hidden>
+  <div class="top-bar">
+    <div class="timer" id="clock">05:00</div>
+    <div class="controls">
+      <button class="ctrl" id="pauseBtn" onclick="togglePause()">Pauzė</button>
+      <button class="ctrl" id="metroBtn" onclick="toggleMetronome()">Metronomas</button>
+      <button class="ctrl stop" onclick="stopGame()">Baigti</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v ok" id="cOk">0</div><div class="l">Perskaityta</div></div>
+    <div class="stat"><div class="v bad" id="cBad">0</div><div class="l">Praleista</div></div>
+    <div class="stat"><div class="v tempo" id="cBpm">60</div><div class="l">Tempas</div></div>
+  </div>
+  <div id="card" class="panel">
+    <div class="newseries" id="newSeries">Nauja serija</div>
+    <div class="series" id="dots"></div>
+    <div id="word">…</div>
+    <div class="track"><div id="bar"></div></div>
+    <div class="pause" id="pauseBox" hidden>
+      <div class="t">Pauzė</div>
+      <div class="w" id="pauseWord"></div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="act" onclick="handleRead()">✓ PERSKAIČIAU</button>
+    <button class="act skip" onclick="handleSkip()">→ PRALEISTI</button>
+  </div>
+  <div class="hint"><span class="key">Tarpas</span> = Perskaičiau · <span class="key">→</span> = Praleisti · <span class="key">P</span> = Pauzė</div>
+</div>
+
+<div id="results" class="panel" hidden>
+  <div class="r-title">Puikiai padirbėta!</div>
+  <div class="r-sub" id="rLevel"></div>
+  <div class="r-grid">
+    <div class="r-box"><div class="v ok" id="fOk">0</div><div class="l">Perskaityta</div></div>
+    <div class="r-box"><div class="v bad" id="fBad">0</div><div class="l">Praleista</div></div>
+    <div class="r-box"><div class="v tempo" id="fSer">0</div><div class="l">Serijų</div></div>
+  </div>
+  <p class="r-note" id="fCatch"></p>
+  <button class="r-btn" onclick="backToMenu()">Grįžti į meniu</button>
+</div>
+
+<script>
+// Kiekviena šeima: šablonas ("_" – besikeičiantis skiemuo) ir 6 skiemenys.
+// Visi tos pačios šeimos žodžiai turi vienodą raidžių skaičių.
+const FAMILIES = {"4": [{"t": "_nė", "s": ["pė", "lu", "ki", "ru", "žu", "šo"]}, {"t": "lyp_", "s": ["e", "u", "a", "i", "o", "ė"]}, {"t": "_kė", "s": ["vi", "ta", "po", "lo", "ne", "su"]}, {"t": "_tė", "s": ["go", "dė", "nė", "my", "vi", "pu"]}, {"t": "mut_", "s": ["a", "u", "o", "i", "e", "ė"]}, {"t": "_ti", "s": ["me", "no", "po", "ga", "ru", "su"]}, {"t": "veb_", "s": ["i", "o", "ė", "a", "u", "e"]}, {"t": "_ka", "s": ["ny", "pa", "my", "be", "lo", "ve"]}, {"t": "peg_", "s": ["u", "e", "a", "ė", "i", "o"]}, {"t": "_la", "s": ["sė", "ri", "tu", "bi", "gy", "ša"]}, {"t": "pib_", "s": ["e", "o", "ė", "a", "u", "i"]}, {"t": "_ta", "s": ["sa", "vo", "py", "la", "ku", "di"]}, {"t": "lud_", "s": ["ė", "o", "a", "e", "u", "i"]}, {"t": "_ma", "s": ["du", "ti", "pa", "vė", "lu", "ry"]}, {"t": "nit_", "s": ["o", "ė", "a", "e", "i", "u"]}, {"t": "kes_", "s": ["a", "i", "ė", "u", "e", "o"]}, {"t": "gom_", "s": ["o", "i", "a", "e", "ė", "u"]}, {"t": "nup_", "s": ["a", "i", "o", "e", "u", "ė"]}, {"t": "rev_", "s": ["i", "e", "a", "u", "ė", "o"]}, {"t": "vom_", "s": ["o", "u", "e", "ė", "i", "a"]}, {"t": "lėg_", "s": ["ė", "e", "a", "o", "u", "i"]}, {"t": "žob_", "s": ["o", "i", "ė", "u", "a", "e"]}, {"t": "dig_", "s": ["u", "e", "a", "ė", "i", "o"]}, {"t": "siv_", "s": ["ė", "e", "u", "i", "o", "a"]}], "5": [{"t": "_las", "s": ["mu", "nu", "pi", "go", "ra", "vu"]}, {"t": "kem_", "s": ["as", "ės", "us", "is", "ai", "ei"]}, {"t": "_lys", "s": ["sy", "di", "po", "ro", "ky", "tu"]}, {"t": "mėk_", "s": ["us", "is", "ai", "as", "ei", "ių"]}, {"t": "_nis", "s": ["go", "kė", "di", "lė", "vu", "sa"]}, {"t": "mėd_", "s": ["ys", "us", "ių", "is", "ui", "as"]}, {"t": "dog_", "s": ["ės", "as", "ai", "ui", "ių", "us"]}, {"t": "_mas", "s": ["so", "vi", "pi", "ta", "gu", "ra"]}, {"t": "tam_", "s": ["ys", "ių", "ai", "ei", "is", "ės"]}, {"t": "_ras", "s": ["mė", "da", "lė", "si", "pi", "go"]}, {"t": "til_", "s": ["as", "ės", "ui", "ių", "us", "is"]}, {"t": "_klė", "s": ["bė", "mu", "py", "ti", "vi", "lu"]}, {"t": "ler_", "s": ["us", "ių", "ui", "ai", "is", "ys"]}, {"t": "_tis", "s": ["my", "lė", "vi", "no", "pi", "ku"]}, {"t": "mom_", "s": ["ės", "ai", "as", "us", "ių", "ui"]}, {"t": "_lis", "s": ["tė", "so", "vu", "žy", "gė", "ri"]}, {"t": "nom_", "s": ["ės", "ių", "ui", "is", "ei", "ai"]}, {"t": "_nas", "s": ["šy", "sa", "go", "mu", "vu", "ko"]}, {"t": "šad_", "s": ["ai", "ui", "is", "as", "ys", "us"]}, {"t": "_kis", "s": ["lu", "vė", "si", "mu", "do", "pa"]}, {"t": "šuv_", "s": ["ai", "ės", "as", "is", "ui", "us"]}, {"t": "_kas", "s": ["ra", "no", "ty", "še", "de", "li"]}, {"t": "lek_", "s": ["ei", "is", "us", "ys", "ai", "as"]}, {"t": "_tas", "s": ["ny", "go", "ka", "ži", "ri", "du"]}], "6": [{"t": "_rynė", "s": ["gė", "sa", "mi", "lu", "do", "va"]}, {"t": "vos_", "s": ["ina", "ino", "ėjo", "ite", "ena", "oti"]}, {"t": "_lotė", "s": ["nu", "iš", "ap", "už", "pa", "at"]}, {"t": "nu_nė", "s": ["la", "ry", "bė", "tu", "mi", "di"]}, {"t": "kav_", "s": ["ėja", "yti", "oja", "ina", "ėti", "ino"]}, {"t": "_toja", "s": ["ku", "ge", "vo", "bo", "nė", "mo"]}, {"t": "išmov_", "s": ["u", "i", "a", "e", "ė", "o"]}, {"t": "_rati", "s": ["iš", "ap", "su", "už", "at", "pa"]}, {"t": "_voti", "s": ["ga", "ro", "tu", "dė", "ši", "li"]}, {"t": "nugil_", "s": ["i", "e", "ė", "o", "u", "a"]}, {"t": "pa_ti", "s": ["ge", "lu", "mi", "kė", "bo", "da"]}, {"t": "_loja", "s": ["ku", "ru", "do", "mė", "ge", "te"]}, {"t": "dak_", "s": ["ime", "ojo", "ina", "yti", "oja", "oti"]}, {"t": "_kėti", "s": ["dė", "go", "sa", "li", "bė", "ši"]}, {"t": "_gynė", "s": ["žu", "su", "ve", "la", "ri", "ki"]}, {"t": "ne_ti", "s": ["kė", "gi", "na", "ru", "bo", "me"]}, {"t": "nal_", "s": ["ino", "oti", "yti", "ime", "ėja", "ite"]}, {"t": "_vėnė", "s": ["pa", "at", "už", "su", "nu", "ap"]}, {"t": "_bėti", "s": ["da", "la", "ra", "pu", "ne", "ki"]}, {"t": "tog_", "s": ["ina", "ojo", "ėti", "ite", "yti", "ime"]}, {"t": "_myti", "s": ["ni", "gu", "ru", "vu", "tė", "do"]}, {"t": "_klis", "s": ["sa", "da", "tu", "li", "mo", "rė"]}, {"t": "top_", "s": ["ėjo", "ite", "ena", "ina", "yti", "oti"]}, {"t": "_lytė", "s": ["iš", "ap", "už", "pa", "su", "at"]}], "7": [{"t": "iš_mas", "s": ["te", "re", "vu", "po", "gi", "lė"]}, {"t": "tud_", "s": ["ynas", "elis", "ėlis", "ėjas", "ukas", "imas"]}, {"t": "_rinis", "s": ["at", "pa", "ap", "nu", "už", "iš"]}, {"t": "_tynas", "s": ["sė", "ga", "pe", "vė", "na", "ko"]}, {"t": "pa_klė", "s": ["šo", "re", "ži", "ny", "ta", "ma"]}, {"t": "_tinis", "s": ["pi", "du", "sa", "lu", "rė", "vu"]}, {"t": "pertin_", "s": ["u", "i", "a", "o", "ė", "e"]}, {"t": "_bukas", "s": ["su", "iš", "už", "pa", "nu", "at"]}, {"t": "_tukai", "s": ["ly", "gi", "ki", "su", "do", "va"]}, {"t": "pakid_", "s": ["ei", "ės", "ai", "us", "ys", "ui"]}, {"t": "pri_ti", "s": ["ku", "so", "rė", "me", "šo", "vi"]}, {"t": "mil_", "s": ["inas", "ynas", "ikas", "ėjas", "elis", "imas"]}, {"t": "_munis", "s": ["nu", "už", "iš", "at", "su", "pa"]}, {"t": "lun_", "s": ["imas", "ynas", "ikas", "elis", "ojas", "ėlis"]}, {"t": "_vynas", "s": ["ši", "pu", "na", "ma", "lė", "di"]}, {"t": "užtiv_", "s": ["ei", "ės", "ui", "ių", "us", "is"]}, {"t": "_gynis", "s": ["ap", "su", "už", "iš", "at", "nu"]}, {"t": "_tojas", "s": ["do", "lė", "gi", "nu", "rė", "pa"]}, {"t": "prašėk_", "s": ["ė", "i", "o", "a", "e", "u"]}, {"t": "_lumas", "s": ["ap", "at", "už", "pa", "iš", "nu"]}, {"t": "su_kas", "s": ["le", "si", "gi", "ti", "no", "žu"]}], "8": [{"t": "per_lys", "s": ["pi", "dė", "na", "ko", "si", "žė"]}, {"t": "padev_", "s": ["oti", "ite", "yti", "ėti", "ina", "ena"]}, {"t": "_ligoti", "s": ["su", "už", "iš", "nu", "pa", "ap"]}, {"t": "perdok_", "s": ["ui", "is", "ai", "ės", "as", "ys"]}, {"t": "_bingas", "s": ["pa", "go", "lo", "du", "še", "ko"]}, {"t": "numel_", "s": ["oti", "oja", "ino", "ėja", "yti", "ite"]}, {"t": "_kėsena", "s": ["iš", "nu", "at", "su", "pa", "ap"]}, {"t": "_miškas", "s": ["gu", "ru", "nė", "vi", "du", "so"]}, {"t": "pertup_", "s": ["ui", "ys", "ei", "as", "is", "ių"]}, {"t": "_kinėja", "s": ["dė", "so", "ši", "ro", "pa", "gy"]}, {"t": "per_nis", "s": ["mu", "va", "bu", "ka", "pi", "ge"]}, {"t": "prirut_", "s": ["ės", "ys", "us", "ių", "ai", "ei"]}, {"t": "_nasena", "s": ["iš", "už", "pa", "su", "at", "ap"]}, {"t": "už_moja", "s": ["kė", "du", "gi", "py", "ve", "ru"]}, {"t": "nepub_", "s": ["oja", "ėti", "ena", "yti", "ėja", "ino"]}, {"t": "nu_dynė", "s": ["vu", "no", "tu", "ru", "si", "py"]}, {"t": "iš_goja", "s": ["mi", "re", "no", "lė", "va", "tu"]}, {"t": "nerup_", "s": ["oti", "yti", "oja", "ime", "ėti", "ite"]}, {"t": "_vėtoja", "s": ["pa", "nu", "at", "ap", "iš", "už"]}, {"t": "pra_ras", "s": ["da", "va", "nu", "pe", "ke", "mo"]}, {"t": "suvem_", "s": ["ėjo", "ena", "oti", "yti", "ėja", "ite"]}], "9": [{"t": "už_tukai", "s": ["ra", "pu", "gi", "di", "mu", "le"]}, {"t": "prigyn_", "s": ["ina", "ino", "ėja", "ojo", "ite", "oja"]}, {"t": "_metukas", "s": ["nu", "už", "iš", "pa", "at", "ap"]}, {"t": "pra_loti", "s": ["ša", "de", "ge", "nė", "so", "mė"]}, {"t": "nuvun_", "s": ["ėlis", "ėjas", "ikas", "ynas", "imas", "elis"]}, {"t": "už_tuvas", "s": ["lu", "ku", "di", "ve", "ra", "mi"]}, {"t": "_pėjimas", "s": ["vė", "ti", "me", "su", "rė", "la"]}, {"t": "prigud_", "s": ["ino", "ina", "ojo", "ėja", "oti", "ite"]}, {"t": "_lotynas", "s": ["iš", "nu", "pa", "už", "ap", "at"]}, {"t": "_tuvėlis", "s": ["re", "pu", "go", "si", "kė", "no"]}, {"t": "pasives_", "s": ["ių", "ei", "ės", "ai", "is", "ui"]}, {"t": "per_dama", "s": ["lo", "mu", "se", "pe", "ti", "ne"]}, {"t": "per_gyti", "s": ["di", "ne", "ka", "va", "le", "mė"]}, {"t": "pasinep_", "s": ["as", "ai", "ės", "ių", "us", "ei"]}, {"t": "_ribėlis", "s": ["ap", "pa", "iš", "už", "su", "nu"]}, {"t": "susi_las", "s": ["sė", "ku", "nė", "ge", "ri", "mi"]}, {"t": "pripud_", "s": ["ite", "oti", "yti", "oja", "ime", "ojo"]}, {"t": "ne_vykla", "s": ["žė", "tu", "pu", "ku", "ro", "da"]}, {"t": "iš_tojas", "s": ["ma", "ro", "lė", "da", "ka", "gu"]}, {"t": "atsivar_", "s": ["is", "ui", "ių", "as", "ės", "ys"]}, {"t": "_ketuvas", "s": ["pa", "iš", "su", "ap", "už", "nu"]}], "10": [{"t": "per_gojas", "s": ["la", "ka", "bu", "mė", "ni", "tė"]}, {"t": "prareg_", "s": ["ojas", "ėlis", "elis", "imas", "ėjas", "ynas"]}, {"t": "_mėriškas", "s": ["iš", "su", "už", "nu", "pa", "at"]}, {"t": "per_tynas", "s": ["šė", "ma", "di", "gu", "lo", "ko"]}, {"t": "prikėb_", "s": ["ėlis", "ėjas", "inas", "ynas", "ukas", "elis"]}, {"t": "pra_dėjas", "s": ["ta", "ku", "va", "gy", "ry", "še"]}, {"t": "susi_dama", "s": ["bi", "ki", "šė", "pa", "vė", "mu"]}, {"t": "permub_", "s": ["inas", "imas", "ėjas", "ukas", "ynas", "ojas"]}, {"t": "_kėninkas", "s": ["at", "nu", "pa", "su", "iš", "už"]}, {"t": "su_mingas", "s": ["vo", "ši", "ru", "so", "ne", "dė"]}, {"t": "susisud_", "s": ["oja", "ime", "ino", "ite", "yti", "ėja"]}, {"t": "pa_pinėti", "s": ["mė", "ve", "ži", "no", "ry", "lė"]}, {"t": "atsi_pėti", "s": ["ka", "tė", "va", "bu", "ru", "lo"]}, {"t": "pervam_", "s": ["ynas", "ėlis", "ukas", "ikas", "inas", "ojas"]}, {"t": "_togingas", "s": ["nu", "pa", "su", "ap", "iš", "už"]}, {"t": "pra_mykla", "s": ["ki", "se", "tu", "lu", "vo", "pa"]}, {"t": "prilov_", "s": ["ojas", "imas", "ynas", "ukas", "ikas", "ėjas"]}, {"t": "pra_tukas", "s": ["li", "si", "kė", "no", "pe", "ry"]}, {"t": "pra_gykla", "s": ["do", "ri", "su", "pė", "nu", "vi"]}, {"t": "susipak_", "s": ["ojo", "ite", "ime", "ėja", "ina", "ėti"]}, {"t": "pra_ninkė", "s": ["tu", "mė", "go", "pa", "vo", "lo"]}]};
+const SERIES_LEN = 6;
+const LEVELS = [4, 5, 6, 7, 8, 9, 10];
+const START_BPM = { 4: 40, 5: 42, 6: 45, 7: 45, 8: 48, 9: 45, 10: 42, mix: 42 };
+
+let level = 4, bpm = 60, ok = 0, bad = 0, seriesDone = 0;
+let timeLeft = 300, active = false, paused = false, catches = 0;
+let metroOn = false, metroT = null, clockT = null, wordT = null, wordStart = 0;
+let queue = [], series = null, idx = 0, currentText = "", audioCtx = null;
+
+// ===== MENIU =====
+const levelsEl = document.getElementById('levels');
+LEVELS.forEach(n => {
+  const ex = FAMILIES[n][0];
+  const b = document.createElement('button');
+  b.className = 'level-btn';
+  b.innerHTML = `<span class="n">${n}</span><span class="d"></span><span class="e">${ex.t.replace('_', ex.s[0])}</span>`;
+  b.querySelector('.d').textContent = n === 10 ? 'raidžių' : 'raidės';
+  b.onclick = () => startGame(n);
+  levelsEl.appendChild(b);
+});
+const mixBtn = document.createElement('button');
+mixBtn.className = 'level-btn mix';
+mixBtn.innerHTML = '<span class="d" style="font-size:1rem;opacity:1">Mišrus lygis · 4–10 raidžių</span>';
+mixBtn.onclick = () => startGame('mix');
+levelsEl.appendChild(mixBtn);
+
+
+// ===== SERIJOS =====
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function pool() {
+  if (level === 'mix') return LEVELS.flatMap(n => FAMILIES[n]);
+  return FAMILIES[level];
+}
+function nextSeries() {
+  if (!queue.length) {
+    const last = series && series.fam;
+    queue = shuffle(pool());
+    if (queue.length > 1 && queue[0] === last) queue.push(queue.shift());
+  }
+  const fam = queue.shift();
+  // Maždaug 4 serijose iš 10 5-as arba 6-as žodis pakeičiamas kitoje vietoje
+  series = { fam, syl: shuffle(fam.s), catchPos: Math.random() < 0.4 ? 4 + Math.floor(Math.random() * 2) : -1 };
+  idx = 0;
+}
+const VOW = "aeiouėy", CONS = "bdgklmnprstv";
+function pick(str, not) { let c; do { c = str[Math.floor(Math.random() * str.length)]; } while (c === not); return c; }
+// Pakeičia vieną raidę arba vieną skiemenį pastoviojoje žodžio dalyje
+function mutate(a, b) {
+  const w = (a + "\u0000" + b).split("");
+  const fixed = [];
+  w.forEach((c, i) => { if (c !== "\u0000") fixed.push(i); });
+  const ok = (arr) => {
+    const t = arr.join("").replace("\u0000", "|");
+    return !/([bdgklmnprstvšž])\1/.test(t.replace("|", ""));
+  };
+  for (let tries = 0; tries < 40; tries++) {
+    const arr = w.slice();
+    const i = fixed[Math.floor(Math.random() * fixed.length)];
+    const ch = arr[i];
+    if (Math.random() < 0.5) {
+      if (VOW.includes(ch)) arr[i] = pick(VOW, ch);
+      else if (CONS.includes(ch)) arr[i] = pick(CONS, ch);
+      else continue;
+    } else {
+      const j = i + 1;
+      if (!CONS.includes(ch) || !VOW.includes(arr[j] || "")) continue;
+      arr[i] = pick(CONS, ch); arr[j] = pick(VOW, arr[j]);
+    }
+    if (!ok(arr)) continue;
+    const [na, nb] = arr.join("").split("\u0000");
+    return [na, nb];
+  }
+  return [a, b];
+}
+function renderWord(fam, syl) {
+  let [a, b] = fam.t.split('_');
+  if (idx === series.catchPos) { [a, b] = mutate(a, b); catches++; }
+  const plain = a + syl + b;
+  currentText = plain.charAt(0).toUpperCase() + plain.slice(1);
+  document.getElementById('word').textContent = currentText;
+}
+function renderDots() {
+  const d = document.getElementById('dots');
+  d.innerHTML = '<span class="lbl">Serija</span>';
+  for (let i = 0; i < SERIES_LEN; i++) {
+    const x = document.createElement('span');
+    x.className = 'dot' + (i < idx ? ' done' : i === idx ? ' now' : '');
+    d.appendChild(x);
+  }
+}
+function flashNewSeries() {
+  const n = document.getElementById('newSeries');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 900);
+}
+
+// ===== METRONOMAS =====
+function initAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tick() {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(800, t);
+  g.gain.setValueAtTime(0.03, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(t + 0.1);
+}
+function runMetronome() {
+  if (!active || !metroOn || paused) return;
+  tick(); metroT = setTimeout(runMetronome, 60000 / bpm);
+}
+function toggleMetronome() {
+  initAudio(); metroOn = !metroOn;
+  document.getElementById('metroBtn').classList.toggle('on', metroOn);
+  clearTimeout(metroT);
+  if (metroOn && active && !paused) runMetronome();
+}
+
+// ===== TRENIRUOTĖ =====
+const wordTime = () => (60 / bpm) * 4 * 1000;
+
+function startGame(lv) {
+  initAudio();
+  level = lv; catches = 0;
+  bpm = START_BPM[lv]; ok = 0; bad = 0; seriesDone = 0; timeLeft = 300; paused = false;
+  queue = []; series = null;
+  document.getElementById('menu').hidden = true;
+  document.getElementById('results').hidden = true;
+  document.getElementById('game').hidden = false;
+  document.getElementById('clock').textContent = '05:00';
+  updateStats();
+  active = true;
+  nextSeries();
+  showWord();
+  if (metroOn) runMetronome();
+  clearInterval(clockT);
+  clockT = setInterval(() => {
+    if (!active || paused) return;
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+    document.getElementById('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    if (timeLeft <= 0) stopGame();
+  }, 1000);
+}
+
+function showWord() {
+  if (!active || paused) return;
+  renderWord(series.fam, series.syl[idx]);
+  renderDots();
+  startBar(wordTime());
+}
+function startBar(ms) {
+  const bar = document.getElementById('bar');
+  bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth;
+  bar.style.transition = `width ${ms}ms linear`; bar.style.width = '0%';
+  wordStart = Date.now();
+  clearTimeout(wordT);
+  wordT = setTimeout(timeout, ms);
+}
+function timeout() {
+  if (!active || paused) return;
+  bad++; bpm = Math.max(30, bpm - 2); advance();
+}
+function advance() {
+  updateStats();
+  idx++;
+  if (idx >= SERIES_LEN) { seriesDone++; nextSeries(); flashNewSeries(); }
+  showWord();
+}
+function handleRead() {
+  if (!active || paused) return;
+  clearTimeout(wordT);
+  const took = Date.now() - wordStart, alloc = wordTime();
+  if (took < alloc * 0.6) bpm = Math.min(150, bpm + 3);
+  else if (took < alloc * 0.8) bpm = Math.min(150, bpm + 1);
+  ok++; advance();
+}
+function handleSkip() {
+  if (!active || paused) return;
+  clearTimeout(wordT);
+  bad++; bpm = Math.max(30, bpm - 1); advance();
+}
+function togglePause() {
+  if (!active) return;
+  paused = !paused;
+  const btn = document.getElementById('pauseBtn'), bar = document.getElementById('bar');
+  btn.classList.toggle('paused', paused);
+  btn.textContent = paused ? 'Tęsti' : 'Pauzė';
+  document.getElementById('pauseBox').hidden = !paused;
+  if (paused) {
+    document.getElementById('pauseWord').textContent = currentText;
+    clearTimeout(wordT); clearTimeout(metroT);
+    const w = bar.getBoundingClientRect().width, full = bar.parentElement.getBoundingClientRect().width;
+    bar.style.transition = 'none';
+    bar.style.width = (full ? (w / full) * 100 : 100) + '%';
+  } else {
+    const frac = (parseFloat(bar.style.width) || 100) / 100;
+    const ms = wordTime() * frac;
+    bar.style.transition = `width ${ms}ms linear`; bar.style.width = '0%';
+    wordStart = Date.now() - wordTime() * (1 - frac);
+    wordT = setTimeout(timeout, ms);
+    if (metroOn) runMetronome();
+  }
+}
+function stopGame() {
+  active = false; paused = false;
+  clearTimeout(metroT); clearTimeout(wordT); clearInterval(clockT);
+  document.getElementById('pauseBox').hidden = true;
+  const pb = document.getElementById('pauseBtn'); pb.classList.remove('paused'); pb.textContent = 'Pauzė';
+  document.getElementById('game').hidden = true;
+  document.getElementById('fOk').textContent = ok;
+  document.getElementById('fBad').textContent = bad;
+  document.getElementById('fSer').textContent = seriesDone;
+  document.getElementById('fCatch').textContent = `Netikėtų žodžių: ${catches}`;
+  document.getElementById('rLevel').textContent = level === 'mix' ? 'Mišrus lygis' : `${level} ${level === 10 ? 'raidžių' : 'raidės'} žodžiai`;
+  document.getElementById('results').hidden = false;
+}
+function backToMenu() {
+  document.getElementById('results').hidden = true;
+  document.getElementById('menu').hidden = false;
+}
+function updateStats() {
+  document.getElementById('cOk').textContent = ok;
+  document.getElementById('cBad').textContent = bad;
+  document.getElementById('cBpm').textContent = Math.round(bpm);
+}
+
+window.addEventListener('keydown', e => {
+  if (!active) return;
+  if (e.code === 'Space') { e.preventDefault(); handleRead(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); handleSkip(); }
+  else if (e.code === 'KeyP') { e.preventDefault(); togglePause(); }
+  else if (e.code === 'Escape') { e.preventDefault(); stopGame(); }
+});
+</script>
+
+</body></html>

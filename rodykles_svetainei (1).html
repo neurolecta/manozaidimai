@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rodyklių treniruotė</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAF7F2;
+            --ink: #1E293B;
+            --ink-soft: #475569;
+            --paper: #FFFFFF;
+            --line: #E2E8F0;
+            --brand: #2563EB;
+            --brand-dark: #1D4ED8;
+            --success: #16A34A;
+            --success-soft: #DCFCE7;
+            --danger: #DC2626;
+            --danger-soft: #FEE2E2;
+            --warn: #F59E0B;
+            --warn-soft: #FEF3C7;
+            --lvl1: #16A34A;
+            --lvl2: #2563EB;
+            --lvl3: #7C3AED;
+            --lvl4: #EA580C;
+            --lvl5: #DB2777;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hidden { display: none !important; }
+
+        /* Kortelės ir konteineriai */
+        .card {
+            background: var(--paper);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.04);
+            border: 1px solid var(--line);
+        }
+        .container-wide {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* Antraštės */
+        .display-xl { font-size: 2.75rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; }
+        .display-lg { font-size: 2rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.15; }
+        .display-md { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
+        .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; font-size: 0.75rem; color: var(--ink-soft); }
+
+        /* Mygtukai */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: inherit; font-weight: 800; font-size: 1rem;
+            padding: 14px 22px; border-radius: 14px;
+            border: none; cursor: pointer; transition: transform 0.1s, box-shadow 0.15s, background 0.15s;
+            text-decoration: none;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary { background: var(--brand); color: white; box-shadow: 0 4px 0 var(--brand-dark); }
+        .btn-primary:hover { background: var(--brand-dark); }
+        .btn-primary:active { box-shadow: 0 0 0 var(--brand-dark); }
+        .btn-success { background: var(--success); color: white; box-shadow: 0 4px 0 #15803d; }
+        .btn-success:hover { background: #15803d; }
+        .btn-ghost { background: transparent; color: var(--ink-soft); border: 2px solid var(--line); }
+        .btn-ghost:hover { border-color: var(--ink-soft); color: var(--ink); }
+        .btn-danger { background: var(--danger); color: white; box-shadow: 0 4px 0 #991b1b; }
+        .btn-lg { padding: 20px 36px; font-size: 1.25rem; border-radius: 18px; }
+        .btn-xl { padding: 26px 48px; font-size: 1.5rem; border-radius: 22px; }
+
+        /* Rodyklės — dideli švarūs simboliai */
+        .arrow-big {
+            font-size: 4.5rem; line-height: 1;
+            display: inline-block;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+        }
+        .arrow-slot {
+            width: 92px; height: 92px;
+            display: flex; align-items: center; justify-content: center;
+            border: 3px dashed #CBD5E1; border-radius: 18px;
+            font-size: 3.5rem; background: #F8FAFC;
+            transition: all 0.2s;
+        }
+        .arrow-slot.filled { border-style: solid; border-color: var(--brand); background: #EFF6FF; }
+        .arrow-slot.correct { border-color: var(--success); background: var(--success-soft); animation: pop 0.4s; }
+        .arrow-slot.incorrect { border-color: var(--danger); background: var(--danger-soft); animation: shake 0.4s; }
+        .arrow-display {
+            font-size: 4rem;
+            padding: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.08));
+        }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+        .arrow-input-btn {
+            background: white;
+            border: 2px solid var(--line);
+            border-bottom: 5px solid var(--line);
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 3rem; line-height: 1;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+        .arrow-input-btn:hover { border-color: var(--brand); background: #F8FAFC; }
+        .arrow-input-btn:active { border-bottom-width: 2px; transform: translateY(3px); }
+        .arrow-input-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* Progreso žymė — 10 taškų */
+        .progress-track {
+            display: flex; gap: 8px; flex-wrap: wrap;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 100%);
+            border-radius: 18px;
+            border: 2px solid #FDE68A;
+        }
+        .progress-dot {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #FCD34D;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1rem;
+            color: #92400E;
+            transition: all 0.3s;
+        }
+        .progress-dot.done {
+            background: var(--warn);
+            color: white;
+            border-color: var(--warn);
+            transform: scale(1.05);
+        }
+        .progress-dot.done::before { content: "★"; font-size: 1.3rem; }
+        .progress-dot.done > span { display: none; }
+
+        /* Lygio ženkliukai */
+        .level-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px; border-radius: 999px;
+            font-weight: 800; font-size: 0.85rem;
+            border: 2px solid;
+        }
+        .level-badge-1 { color: var(--lvl1); border-color: var(--lvl1); background: rgba(22,163,74,0.08); }
+        .level-badge-2 { color: var(--lvl2); border-color: var(--lvl2); background: rgba(37,99,235,0.08); }
+        .level-badge-3 { color: var(--lvl3); border-color: var(--lvl3); background: rgba(124,58,237,0.08); }
+        .level-badge-4 { color: var(--lvl4); border-color: var(--lvl4); background: rgba(234,88,12,0.08); }
+        .level-badge-5 {
+            color: white; border-color: var(--lvl5);
+            background: linear-gradient(135deg, var(--lvl5), var(--lvl4));
+        }
+
+        /* Vaikų kortelės prisijungimo ekrane */
+        .child-card {
+            background: white;
+            border: 2px solid var(--line);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            min-height: 140px; justify-content: center;
+        }
+        .child-card:hover { border-color: var(--brand); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,99,235,0.15); }
+        .child-avatar {
+            width: 64px; height: 64px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 1.75rem; color: white;
+        }
+
+        /* Įvestys */
+        .input-text {
+            font-family: inherit; font-size: 1.1rem;
+            padding: 14px 16px; border-radius: 12px;
+            border: 2px solid var(--line); background: white;
+            width: 100%; color: var(--ink);
+        }
+        .input-text:focus { outline: none; border-color: var(--brand); }
+        .pin-input {
+            font-size: 2rem; text-align: center; letter-spacing: 0.3em;
+            font-weight: 800; padding: 14px; width: 200px;
+            border-radius: 14px; border: 2px solid var(--line);
+        }
+        .pin-input:focus { outline: none; border-color: var(--brand); }
+
+        /* Instrukcijos blokas */
+        .instruction-box {
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            border: 2px solid #F59E0B;
+            border-radius: 20px;
+            padding: 20px 24px;
+        }
+
+        /* Lentelė */
+        table.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        table.data-table th, table.data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+        table.data-table th { background: #F8FAFC; font-weight: 800; color: var(--ink-soft); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        table.data-table tr.correct-row { background: rgba(22,163,74,0.04); }
+        table.data-table tr.incorrect-row { background: rgba(220,38,38,0.04); }
+
+        /* Fejerverkai */
+        #fireworks-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+        .firework { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: explode 1.2s ease-out forwards; }
+        @keyframes explode { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(40); opacity: 0; } }
+
+        /* Sveikinimo ekranas */
+        .celebration-emoji {
+            font-size: 6rem;
+            animation: bounce-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes bounce-in {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        /* Cikliniai mapping indikatoriai */
+        .cycle-map {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-weight: 800; font-size: 1.05rem;
+        }
+        .pos-chip {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--brand); color: white;
+            font-weight: 900;
+        }
+        .pos-chip.c1 { background: #EF4444; }
+        .pos-chip.c2 { background: #3B82F6; }
+        .pos-chip.c3 { background: #10B981; }
+        .pos-chip.c4 { background: #F59E0B; }
+        .pos-chip.c5 { background: #8B5CF6; }
+
+        @media (max-width: 640px) {
+            .display-xl { font-size: 2rem; }
+            .display-lg { font-size: 1.5rem; }
+            .arrow-big { font-size: 3.5rem; }
+            .arrow-slot { width: 68px; height: 68px; font-size: 2.5rem; border-radius: 14px; }
+            .arrow-input-btn { font-size: 2.25rem; padding: 10px; }
+            .progress-dot { width: 28px; height: 28px; font-size: 0.75rem; }
+        }
+
+        /* Lygio pasirinkimo kortelės */
+        .level-card {
+            background: white; border: 3px solid var(--line); border-radius: 22px;
+            padding: 22px; cursor: pointer; text-align: left; font-family: inherit; color: var(--ink);
+            display: flex; flex-direction: column; gap: 10px;
+            transition: all 0.15s;
+        }
+        .level-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.1); }
+        .level-card.lc-1:hover { border-color: var(--lvl1); }
+        .level-card.lc-2:hover { border-color: var(--lvl2); }
+        .level-card.lc-3:hover { border-color: var(--lvl3); }
+        .level-card.lc-4:hover { border-color: var(--lvl4); }
+        .level-card.lc-5:hover { border-color: var(--lvl5); }
+    </style>
+</head>
+<body>
+
+<div id="fireworks-container"></div>
+
+<!-- ============ 1. LYGIO PASIRINKIMAS ============ -->
+<div id="screen-levels" class="container-wide">
+    <div class="mb-8 pt-2">
+        <p class="eyebrow">Pajūrio Disleksijos Centras</p>
+        <h1 class="display-lg mt-1">Rodyklių treniruotė</h1>
+    </div>
+
+    <div class="card p-8">
+        <h2 class="display-md mb-2">Pasirink lygį</h2>
+        <p class="text-slate-500 mb-6">Treniruokis, kol surinksi 12 teisingų atsakymų.</p>
+        <div id="levels-grid" class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));"></div>
+    </div>
+</div>
+
+<!-- ============ 4. ŽAIDIMO EKRANAS ============ -->
+<div id="screen-game" class="hidden container-wide">
+
+    <!-- Viršutinė juosta -->
+    <div class="flex items-center justify-between mb-4 pt-2 flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+            <button onclick="showLevels()" class="btn btn-ghost" style="padding: 8px 14px;">← Lygiai</button>
+            <span class="font-bold text-slate-600">Teisingų: <span id="game-correct">0</span> / 12</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span id="game-level-badge" class="level-badge level-badge-1"></span>
+            <span class="text-slate-500 text-sm">Užduotis <span id="game-task-num" class="font-bold text-slate-800">1</span></span>
+        </div>
+    </div>
+
+    <!-- Dienos progreso juosta -->
+    <div id="game-progress-track" class="progress-track mb-6"></div>
+
+    <!-- STEBĖJIMO FAZĖ -->
+    <div id="phase-observation" class="card p-8 text-center">
+        <p class="eyebrow mb-3">1 žingsnis</p>
+        <h3 class="display-md mb-6">Įsimink šias rodykles:</h3>
+        <div id="obs-sequence" class="flex justify-center gap-3 flex-wrap mb-8"></div>
+        <button onclick="goToActionPhase()" class="btn btn-success btn-lg" id="start-task-btn">
+            Supratau, pradedu →
+        </button>
+        <p class="text-slate-400 text-sm mt-4">Kai paspausi, rodyklės išnyks.</p>
+    </div>
+
+    <!-- VEIKSMO FAZĖ -->
+    <div id="phase-action" class="hidden">
+        <div class="instruction-box mb-6">
+            <p class="eyebrow mb-2" style="color: #92400E;">Užduotis</p>
+            <div id="instruction-display" class="text-2xl font-black" style="color: #78350F;"></div>
+        </div>
+
+        <div class="card p-6 mb-4">
+            <p class="text-center text-slate-500 mb-3 font-bold">Tavo atsakymas:</p>
+            <div id="user-slots" class="flex justify-center gap-3 flex-wrap"></div>
+        </div>
+
+        <!-- Grįžtamasis ryšys -->
+        <div id="feedback-area" class="hidden card p-6 mb-4">
+            <div id="feedback-title" class="text-2xl font-black text-center mb-4"></div>
+            <div class="text-center">
+                <p class="eyebrow mb-2">Turėjo būti:</p>
+                <div id="feedback-correct-display" class="flex justify-center gap-2"></div>
+            </div>
+            <div class="text-center mt-4">
+                <p class="eyebrow mb-2">Pradinės rodyklės buvo:</p>
+                <div id="feedback-original-display" class="flex justify-center gap-2 opacity-60"></div>
+            </div>
+        </div>
+
+        <!-- Rodyklių įvesties mygtukai -->
+        <div id="input-controls" class="card p-4 mb-3">
+            <div class="grid grid-cols-4 gap-3 max-w-md mx-auto">
+                <button onclick="addArrow('UP')" class="arrow-input-btn">⬆️</button>
+                <button onclick="addArrow('DOWN')" class="arrow-input-btn">⬇️</button>
+                <button onclick="addArrow('LEFT')" class="arrow-input-btn">⬅️</button>
+                <button onclick="addArrow('RIGHT')" class="arrow-input-btn">➡️</button>
+            </div>
+        </div>
+
+        <div class="flex gap-3">
+            <button onclick="resetInput()" id="reset-btn" class="btn btn-ghost flex-1">↺ Valyti</button>
+            <button onclick="checkAnswer()" id="check-btn" class="btn btn-primary" style="flex: 2;">Tikrinti atsakymą</button>
+            <button onclick="nextTaskOrFinish()" id="next-btn" class="hidden btn btn-success" style="flex: 2;">Toliau →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============ 3. TIKSLO PASIEKIMO EKRANAS ============ -->
+<div id="screen-complete" class="hidden container-wide">
+    <div class="card p-10 text-center max-w-lg mx-auto mt-10">
+        <div class="celebration-emoji">🎉</div>
+        <h2 class="display-xl mt-4 mb-3" style="color: var(--success);">Puiku!</h2>
+        <p class="text-xl text-slate-600 mb-8">Surinkai <b>12 teisingų</b> atsakymų!</p>
+        <button onclick="showLevels()" class="btn btn-primary btn-lg">Baigti</button>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// KONFIGŪRACIJA
+// ============================================================
+const GOAL = 12;                 // kiek teisingų atsakymų reikia surinkti
+const MIN_OBSERVATION_MS = 2000; // min. stebėjimo laikas
+const DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'];
+const ARROW_SYMBOLS = { UP: '⬆️', DOWN: '⬇️', LEFT: '⬅️', RIGHT: '➡️' };
+
+// Lygių konfigūracija
+const LEVELS = [
+    { id: 1, name: '1 lygis', arrows: 3, swapType: 'pair', swapCount: 2, badgeClass: 'level-badge-1', description: '3 rodyklės, sukeisti 2 vietomis' },
+    { id: 2, name: '2 lygis', arrows: 4, swapType: 'pair', swapCount: 2, badgeClass: 'level-badge-2', description: '4 rodyklės, sukeisti 2 vietomis' },
+    { id: 3, name: '3 lygis', arrows: 4, swapType: 'cycle', swapCount: 3, badgeClass: 'level-badge-3', description: '4 rodyklės, sukeisti 3 vietomis' },
+    { id: 4, name: '4 lygis', arrows: 3, swapType: 'cycle', swapCount: 3, badgeClass: 'level-badge-4', description: '3 rodyklės, visos vietomis' },
+    { id: 5, name: '⭐ MEGA', arrows: 5, swapType: 'pair', swapCount: 2, badgeClass: 'level-badge-5', description: '5 rodyklės, sukeisti 2 vietomis' }
+];
+
+// ============================================================
+// EKRANŲ VALDYMAS
+// ============================================================
+const SCREENS = ['levels','game','complete'];
+function showScreen(name) {
+    SCREENS.forEach(s => document.getElementById('screen-'+s).classList.add('hidden'));
+    document.getElementById('screen-'+name).classList.remove('hidden');
+    window.scrollTo(0,0);
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+let audioReady = false;
+let successSynth, errorSynth, clickSynth;
+async function initAudio() {
+    if (audioReady) return;
+    try {
+        await Tone.start();
+        successSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+        errorSynth = new Tone.MembraneSynth().toDestination();
+        clickSynth = new Tone.Synth({ oscillator: {type:'sine'}, envelope:{attack:0.005, decay:0.05, sustain:0, release:0.05} }).toDestination();
+        audioReady = true;
+    } catch(e) {}
+}
+function playSound(type) {
+    if (!audioReady) { initAudio(); return; }
+    try {
+        if (type==='success') successSynth.triggerAttackRelease(['C5','E5','G5'], '0.15');
+        else if (type==='big-success') {
+            successSynth.triggerAttackRelease(['C5','E5','G5','C6'], '0.3');
+            setTimeout(()=>successSynth.triggerAttackRelease(['E5','G5','C6','E6'], '0.4'),200);
+        }
+        else if (type==='error') errorSynth.triggerAttackRelease('C2', '0.2');
+        else if (type==='click') clickSynth.triggerAttackRelease('C5', '0.05');
+    } catch(e) {}
+}
+
+// ============================================================
+// LYGIO PASIRINKIMAS
+// ============================================================
+let selectedLevel = LEVELS[0];
+let correctCount = 0;
+
+function renderLevels() {
+    const grid = document.getElementById('levels-grid');
+    grid.innerHTML = '';
+    LEVELS.forEach(L => {
+        const card = document.createElement('button');
+        card.className = 'level-card lc-' + L.id;
+        card.innerHTML = '<span class="level-badge ' + L.badgeClass + '" style="align-self:flex-start;">' + L.name + '</span>' +
+            '<span class="font-bold text-slate-600">' + L.description + '</span>';
+        card.onclick = () => startLevel(L.id);
+        grid.appendChild(card);
+    });
+}
+function showLevels() {
+    showScreen('levels');
+}
+function startLevel(id) {
+    initAudio();
+    playSound('click');
+    selectedLevel = LEVELS.find(l => l.id === id) || LEVELS[0];
+    correctCount = 0;
+    sessionTaskCounter = 0;
+    userAnswer = [];
+    nextTask();
+}
+
+// Progreso taškų atvaizdavimas
+function renderProgressTrack(container, done, total) {
+    container.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'progress-dot' + (i < done ? ' done' : '');
+        dot.innerHTML = '<span>'+(i+1)+'</span>';
+        container.appendChild(dot);
+    }
+}
+
+// ============================================================
+// UŽDUOTIES GENERAVIMAS
+// ============================================================
+let sessionTaskCounter = 0;
+let currentTask = null;
+let observationTimer = null;
+
+function generateTask() {
+    const level = selectedLevel;
+    const size = level.arrows;
+
+    for (let attempt = 0; attempt < 200; attempt++) {
+        const original = [];
+        for (let i = 0; i < size; i++) {
+            let dir;
+            do { dir = DIRECTIONS[Math.floor(Math.random()*4)]; }
+            while (i > 0 && original[i-1] === dir && Math.random() < 0.6);
+            original.push(dir);
+        }
+
+        let target, instructionData;
+        if (level.swapType === 'pair') {
+            const i1 = Math.floor(Math.random()*size);
+            let i2 = Math.floor(Math.random()*size);
+            while (i2 === i1) i2 = Math.floor(Math.random()*size);
+            const [a,b] = [Math.min(i1,i2), Math.max(i1,i2)];
+            target = [...original];
+            [target[a], target[b]] = [target[b], target[a]];
+            instructionData = { type: 'pair', positions: [a,b] };
+        } else {
+            const idxs = shuffle([...Array(size).keys()]).slice(0,3).sort((a,b)=>a-b);
+            const [p1,p2,p3] = idxs;
+            target = [...original];
+            target[p2] = original[p1];
+            target[p3] = original[p2];
+            target[p1] = original[p3];
+            instructionData = { type: 'cycle', positions: [p1,p2,p3] };
+        }
+
+        // Rezultatas turi matomai skirtis nuo pradinės sekos
+        if (JSON.stringify(target) !== JSON.stringify(original)) {
+            return {
+                levelName: level.name,
+                levelBadgeClass: level.badgeClass,
+                size, original, target, instructionData
+            };
+        }
+    }
+}
+function shuffle(a) { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ============================================================
+// TRENIRUOTĖ
+// ============================================================
+function nextTask() {
+    sessionTaskCounter++;
+    currentTask = generateTask();
+    userAnswer = [];
+
+    document.getElementById('game-task-num').textContent = sessionTaskCounter;
+    document.getElementById('game-correct').textContent = correctCount;
+    const badge = document.getElementById('game-level-badge');
+    badge.className = 'level-badge ' + currentTask.levelBadgeClass;
+    badge.textContent = currentTask.levelName;
+
+    renderProgressTrack(document.getElementById('game-progress-track'), correctCount, GOAL);
+
+    document.getElementById('phase-action').classList.add('hidden');
+    document.getElementById('phase-observation').classList.remove('hidden');
+    document.getElementById('feedback-area').classList.add('hidden');
+
+    const obsCont = document.getElementById('obs-sequence');
+    obsCont.innerHTML = '';
+    currentTask.original.forEach((dir, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-1';
+        const num = document.createElement('div');
+        num.className = 'text-xs font-black text-slate-400';
+        num.textContent = (i+1) + '.';
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow-display';
+        arrow.textContent = ARROW_SYMBOLS[dir];
+        wrap.appendChild(num);
+        wrap.appendChild(arrow);
+        obsCont.appendChild(wrap);
+    });
+
+    const startBtn = document.getElementById('start-task-btn');
+    clearTimeout(observationTimer);
+    startBtn.disabled = true;
+    startBtn.style.opacity = '0.5';
+    startBtn.textContent = 'Palauk...';
+    observationTimer = setTimeout(() => {
+        startBtn.disabled = false;
+        startBtn.style.opacity = '1';
+        startBtn.textContent = 'Supratau, pradedu →';
+    }, MIN_OBSERVATION_MS);
+
+    showScreen('game');
+}
+
+function goToActionPhase() {
+    document.getElementById('phase-observation').classList.add('hidden');
+    document.getElementById('phase-action').classList.remove('hidden');
+
+    renderInstruction();
+    renderUserSlots();
+
+    document.getElementById('check-btn').classList.remove('hidden');
+    document.getElementById('next-btn').classList.add('hidden');
+    document.getElementById('feedback-area').classList.add('hidden');
+    document.getElementById('input-controls').style.pointerEvents = 'auto';
+    document.getElementById('input-controls').style.opacity = '1';
+}
+
+function renderInstruction() {
+    const disp = document.getElementById('instruction-display');
+    if (currentTask.instructionData.type === 'pair') {
+        const [a,b] = currentTask.instructionData.positions;
+        disp.innerHTML = `Sukeisk <span class="pos-chip c1">${a+1}</span> rodyklę su <span class="pos-chip c2">${b+1}</span>`;
+    } else {
+        const [p1,p2,p3] = currentTask.instructionData.positions;
+        disp.innerHTML = `Perkelk rodykles ratu:<br>
+            <div class="mt-3 flex flex-wrap gap-4 justify-start items-center text-lg">
+                <span class="cycle-map"><span class="pos-chip c1">${p1+1}</span> → <span class="pos-chip c2">${p2+1}</span></span>
+                <span class="cycle-map"><span class="pos-chip c2">${p2+1}</span> → <span class="pos-chip c3">${p3+1}</span></span>
+                <span class="cycle-map"><span class="pos-chip c3">${p3+1}</span> → <span class="pos-chip c1">${p1+1}</span></span>
+            </div>`;
+    }
+}
+
+let userAnswer = [];
+function renderUserSlots() {
+    const cont = document.getElementById('user-slots');
+    cont.innerHTML = '';
+    for (let i = 0; i < currentTask.size; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-1';
+        const num = document.createElement('div');
+        num.className = 'text-xs font-black text-slate-400';
+        num.textContent = (i+1)+'.';
+        const slot = document.createElement('div');
+        slot.className = 'arrow-slot';
+        if (userAnswer[i]) {
+            slot.textContent = ARROW_SYMBOLS[userAnswer[i]];
+            slot.classList.add('filled');
+        }
+        wrap.appendChild(num);
+        wrap.appendChild(slot);
+        cont.appendChild(wrap);
+    }
+}
+function addArrow(dir) {
+    if (userAnswer.length >= currentTask.size) return;
+    playSound('click');
+    userAnswer.push(dir);
+    renderUserSlots();
+}
+function resetInput() {
+    playSound('click');
+    userAnswer = [];
+    renderUserSlots();
+    document.getElementById('feedback-area').classList.add('hidden');
+}
+
+function checkAnswer() {
+    if (userAnswer.length !== currentTask.size) {
+        const cont = document.getElementById('user-slots');
+        cont.style.animation = 'shake 0.4s';
+        setTimeout(() => cont.style.animation = '', 400);
+        return;
+    }
+    const isCorrect = JSON.stringify(userAnswer) === JSON.stringify(currentTask.target);
+    if (isCorrect) correctCount++;
+    showFeedback(isCorrect);
+}
+
+function showFeedback(isCorrect) {
+    const feedback = document.getElementById('feedback-area');
+    const title = document.getElementById('feedback-title');
+    const slots = document.querySelectorAll('#user-slots .arrow-slot');
+
+    userAnswer.forEach((dir, i) => {
+        if (dir === currentTask.target[i]) slots[i].classList.add('correct');
+        else slots[i].classList.add('incorrect');
+    });
+
+    document.getElementById('input-controls').style.pointerEvents = 'none';
+    document.getElementById('input-controls').style.opacity = '0.5';
+    document.getElementById('check-btn').classList.add('hidden');
+    document.getElementById('next-btn').classList.remove('hidden');
+
+    if (isCorrect) {
+        title.innerHTML = '<span style="color: var(--success);">🎉 Puiku, teisingai!</span>';
+        playSound('success');
+        launchFireworks(false);
+        renderProgressTrack(document.getElementById('game-progress-track'), correctCount, GOAL);
+        document.getElementById('game-correct').textContent = correctCount;
+        document.getElementById('next-btn').textContent = correctCount >= GOAL ? 'Baigti treniruotę 🎉' : 'Kita užduotis →';
+    } else {
+        title.innerHTML = '<span style="color: var(--danger);">Ne visai. Turėjo būti taip:</span>';
+        playSound('error');
+        document.getElementById('next-btn').textContent = 'Kita užduotis →';
+    }
+    feedback.classList.remove('hidden');
+    renderFeedbackArrows();
+}
+
+function renderFeedbackArrows() {
+    const orig = document.getElementById('feedback-original-display');
+    const corr = document.getElementById('feedback-correct-display');
+    orig.innerHTML = '';
+    corr.innerHTML = '';
+    currentTask.original.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'arrow-display';
+        el.style.fontSize = '2.5rem';
+        el.textContent = ARROW_SYMBOLS[d];
+        orig.appendChild(el);
+    });
+    currentTask.target.forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'arrow-display';
+        el.style.fontSize = '2.5rem';
+        el.textContent = ARROW_SYMBOLS[d];
+        corr.appendChild(el);
+    });
+}
+
+function nextTaskOrFinish() {
+    if (correctCount >= GOAL) {
+        launchFireworks(true);
+        playSound('big-success');
+        showScreen('complete');
+    } else {
+        nextTask();
+    }
+}
+
+// ============================================================
+// FEJERVERKAI
+// ============================================================
+function launchFireworks(big) {
+    const cont = document.getElementById('fireworks-container');
+    const n = big ? 80 : 25;
+    for (let i = 0; i < n; i++) {
+        const fw = document.createElement('div');
+        fw.className = 'firework';
+        fw.style.left = Math.random()*100 + '%';
+        fw.style.top = Math.random()*100 + '%';
+        fw.style.backgroundColor = ['#facc15','#ef4444','#3b82f6','#22c55e','#a855f7','#ec4899'][Math.floor(Math.random()*6)];
+        cont.appendChild(fw);
+        setTimeout(() => fw.remove(), 1200);
+    }
+}
+
+// ============================================================
+// PRADŽIA
+// ============================================================
+renderLevels();
+</script>
+
+</body>
+</html>
