@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROLECTA · Herojų kelias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-warm: #F7F6F2;
+      --card-bg: #FFFFFF;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-warm);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ultra-legible tabular numerals for dyslexia-friendly transcription */
+    .seq-digits {
+      font-family: 'Times New Roman', Times, serif;
+      font-variant-numeric: lining-nums;
+      letter-spacing: 0.14em;
+    }
+
+    /* Fixed-height scrollable container so row 3-4 stays in the visual middle */
+    #blockContainer {
+      height: 62vh;
+      min-height: 430px;
+      max-height: 580px;
+      overflow-y: auto;
+      position: relative;
+      scroll-behavior: auto;
+    }
+
+    /* Extra bottom space so even the last rows (e.g. 13-15) scroll up to the middle */
+    #sequenceList {
+      padding-bottom: 340px;
+    }
+
+    /* Gentle shake animation on error */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.32s ease-in-out;
+    }
+
+    /* Hero celebration bounce & armor shimmer */
+    @keyframes heroBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.04); }
+      65% { transform: translateY(-4px) scale(1.02); }
+    }
+    .hero-celebrate {
+      animation: heroBounce 1.1s ease-in-out 2;
+    }
+
+    @keyframes shimmerSweep {
+      0% { opacity: 0; transform: translateX(-100%) rotate(20deg); }
+      40% { opacity: 0.65; }
+      100% { opacity: 0; transform: translateX(160%) rotate(20deg); }
+    }
+    .armor-shimmer::after {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.75) 50%, transparent 75%);
+      animation: shimmerSweep 1.6s ease-in-out 1;
+      pointer-events: none;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ECEAE3;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-[#F7F6F2]/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+          N
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-800 truncate">
+            NEUROLECTA <span class="text-indigo-600 font-semibold">· Herojų kelias</span>
+          </h1>
+        </div>
+        <span id="testModeBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">
+          Testo režimas
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnOpenGallery" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 shadow-xs transition active:scale-95">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="hidden sm:inline">Galerija</span>
+        </button>
+
+        <button id="btnSoundToggle" title="Garsas" class="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs transition active:scale-95" aria-label="Įjungti arba išjungti garsą">
+          <!-- Icon injected by JS -->
+        </button>
+
+        <button id="btnOpenSettings" title="Testavimas / Nustatymai" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm border border-slate-200 shadow-xs transition active:scale-95">
+          <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden md:inline">Testavimas</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW A: LOBBY ==================== -->
+    <section id="viewLobby" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">
+          Pasirink savo herojų
+        </h2>
+        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+          Perrašyk skaičių sekas savo tempu. Baigus prisėdimą tavo herojus užaugs ir įgis naujus šarvus!
+        </p>
+      </div>
+
+      <!-- 3 Hero Cards -->
+      <div id="lobbyCards" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW B: GAMEPLAY ==================== -->
+    <section id="viewGameplay" class="hidden space-y-5">
+      <!-- Top Gameplay HUD -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Left: Exit + Hero Mini -->
+          <div class="flex items-center gap-3">
+            <button id="btnExitGame" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              Išeiti
+            </button>
+            <div class="flex items-center gap-2.5 pl-1">
+              <div id="hudHeroAvatar" class="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0"></div>
+              <div>
+                <div id="hudHeroName" class="font-bold text-slate-800 text-sm sm:text-base leading-tight"></div>
+                <div id="hudNextGoal" class="inline-flex items-center mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Life Keys -->
+          <div class="flex flex-col items-end gap-1">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Gyvybių raktai</span>
+            <div id="hudLifeKeys" class="flex items-center gap-1.5">
+              <!-- Key icons rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-600">
+            <span>Prisėdimo laikas</span>
+            <span id="hudTimeText" class="seq-digits tracking-normal text-slate-700">00:00 / 05:00</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/80 relative">
+            <!-- Pending current block subtle bar -->
+            <div id="hudProgressPending" class="absolute inset-y-0 left-0 bg-indigo-300/60 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            <!-- Committed accepted blocks bar -->
+            <div id="hudProgressCommitted" class="absolute inset-y-0 left-0 bg-indigo-600 transition-all duration-500 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block Typing Container -->
+      <div id="blockContainer" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6 cursor-text">
+        <div class="max-w-2xl mx-auto space-y-2.5" id="sequenceList">
+          <!-- Rows rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: GALLERY ==================== -->
+  <div id="modalGallery" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-800">Herojų galerija</h3>
+          <p class="text-sm text-slate-500">Visos 8 kiekvieno herojaus pakopos</p>
+        </div>
+        <button id="btnCloseGallery" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Hero Tabs -->
+      <div class="px-6 pt-4 flex gap-2 border-b border-slate-100" id="galleryTabs">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Gallery Grid -->
+      <div class="p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-4" id="galleryGrid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BETWEEN-BLOCK BREAK ==================== -->
+  <div id="modalBlockBreak" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-slate-200 space-y-5">
+      <div class="relative inline-flex items-center justify-center w-32 h-32 rounded-3xl bg-slate-50 border border-slate-200/80 overflow-hidden armor-shimmer">
+        <div id="breakHeroAvatar" class="hero-celebrate"></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <h3 id="breakMessage" class="text-xl sm:text-2xl font-extrabold text-slate-800">Puiki pradžia!</h3>
+        <p class="text-slate-500 text-sm">Blokas įskaitytas. Pailsėk akimirką ir tęsk, kai būsi pasiruošęs.</p>
+      </div>
+
+      <div class="bg-[#F7F6F2] rounded-2xl p-4 space-y-3 border border-slate-200/70">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600 font-medium">Šio bloko vidurkis:</span>
+          <span id="breakBlockAvg" class="font-extrabold text-slate-800 text-base seq-digits tracking-normal">0,0 s</span>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span>Prisėdimo juosta</span>
+            <span id="breakProgressText" class="seq-digits tracking-normal">00:00 / 05:00</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div id="breakProgressBar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnContinueBlock" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-md shadow-indigo-200 transition active:scale-[0.98]">
+        Toliau
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BLOCK RESTART (>5 ERRORS) ==================== -->
+  <div id="modalBlockFail" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-slate-200 space-y-5">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </div>
+      <div class="space-y-2">
+        <h3 class="text-xl font-extrabold text-slate-800">Pabandykime šį bloką iš naujo</h3>
+        <p id="blockFailText" class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Bloke suklydai daugiau nei 5 kartus. Nieko tokio — pradedame šį bloką iš naujo! Anksčiau surinktas laikas išliko.
+        </p>
+      </div>
+      <button id="btnRestartBlock" class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition active:scale-[0.98]">
+        Pradėti bloką iš naujo
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXIT CONFIRMATION ==================== -->
+  <div id="modalExitConfirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl border border-slate-200 space-y-5">
+      <div class="space-y-2">
+        <h3 class="text-xl font-extrabold text-slate-800">Ar tikrai nori išeiti?</h3>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          Jei nutrauksi prisėdimą nepasiekęs pabaigos, šio prisėdimo laiko juosta nusinulins. Jau pasiekta tavo herojaus pakopa išliks!
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <button id="btnCancelExit" class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+          Tęsti žaidimą
+        </button>
+        <button id="btnConfirmExit" class="flex-1 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+          Išeiti
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SESSION END ==================== -->
+  <div id="modalSessionEnd" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <canvas id="fireworksCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <div class="relative z-10 bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-slate-200 space-y-5">
+      <div id="endHeroWrap" class="relative inline-flex items-center justify-center w-36 h-36 rounded-3xl bg-slate-50 border border-slate-200 overflow-hidden armor-shimmer">
+        <div id="endHeroAvatar" class="hero-celebrate"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div id="endJumpBadge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200"></div>
+        <h3 id="endTitle" class="text-2xl font-extrabold text-slate-800">Prisėdimas baigtas!</h3>
+        <p id="endSubtitle" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+      </div>
+
+      <div class="bg-[#F7F6F2] rounded-2xl p-4 border border-slate-200/70">
+        <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Prisėdimo vidurkis</div>
+        <div id="endAvgTime" class="text-3xl font-extrabold text-indigo-700 mt-1 seq-digits tracking-normal">0,0 s</div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <button id="btnEndToLobby" class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-200 transition active:scale-[0.98]">
+          Herojų kelias
+        </button>
+        <button id="btnEndToGallery" class="py-3.5 px-5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base transition active:scale-[0.98]">
+          Galerija
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TEST SETTINGS ==================== -->
+  <div id="modalSettings" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-800">Testavimas ir nustatymai</h3>
+          <p class="text-xs sm:text-sm text-slate-500">Centralizuota konfigūracija patogiam žaidimo testavimui</p>
+        </div>
+        <button id="btnCloseSettings" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500 transition">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 text-sm">
+        <!-- Session Duration -->
+        <div class="space-y-2.5">
+          <label class="block font-bold text-slate-800">Prisėdimo trukmė (gryno rašymo laikas)</label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-preset-sec="30" class="preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 font-semibold text-slate-700 transition">30 s (Greitas testas)</button>
+            <button type="button" data-preset-sec="60" class="preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 font-semibold text-slate-700 transition">1 min</button>
+            <button type="button" data-preset-sec="300" class="preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 font-semibold text-slate-700 transition">5 min (Numatytasis)</button>
+            <button type="button" data-preset-sec="1200" class="preset-btn px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 font-semibold text-slate-700 transition">20 min (Pilnas)</button>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <span class="text-slate-600">Tiksli trukmė sekundėmis:</span>
+            <input id="cfgSessionSeconds" type="number" min="5" max="7200" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-slate-500 text-xs">sek.</span>
+          </div>
+        </div>
+
+        <!-- Allowed Errors -->
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-800">Leidžiamų klaidų skaičius bloke (6-oji klaida pradeda iš naujo)</label>
+          <input id="cfgAllowedErrors" type="number" min="1" max="20" class="w-28 px-3 py-1.5 rounded-xl border border-slate-300 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Per-part settings -->
+        <div class="space-y-3">
+          <div class="font-bold text-slate-800">Dalių nustatymai (sekų kiekis bloke ir pakopų ribos 2–8 sek.)</div>
+          <div id="cfgPartsContainer" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Reset Progress -->
+        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="btnResetProgress" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition">
+              Išvalyti progresą
+            </button>
+            <span id="resetProgressConfirmWrap" class="hidden inline-flex items-center gap-2 text-xs">
+              <span class="text-rose-700 font-semibold">Tikrai?</span>
+              <button id="btnResetProgressYes" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Taip</button>
+              <button id="btnResetProgressNo" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">Ne</button>
+            </span>
+          </div>
+          <button id="btnResetConfig" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">
+            Atstatyti numatytuosius
+          </button>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-end gap-3">
+        <button id="btnCancelSettings" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold hover:bg-slate-100 transition">
+          Atšaukti
+        </button>
+        <button id="btnSaveSettings" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition">
+          Išsaugoti nustatymus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CENTRALIZED CONFIGURATION (SINGLE SOURCE OF TRUTH)
+       ========================================================================= */
+    const DEFAULT_CONFIG = {
+      sessionDurationSeconds: 300,  // 5 minutės gryno rašymo (numatytasis testavimui)
+      allowedErrorsPerBlock: 5,     // Daugiau nei 5 klaidos -> blokas iš naujo
+      parts: {
+        kibirkstis: {
+          id: 'kibirkstis',
+          partNumber: 1,
+          baseName: 'Kibirkštis',
+          grayName: 'pilka Kibirkštis',
+          digits: 5,
+          sequencesPerBlock: 15,
+          // Pakopos 1..8 ribos sekundėmis (1 pakopa = baigtas prisėdimas)
+          thresholds: [Infinity, 12, 10, 8, 6, 4, 3, 2],
+          tierNames: [
+            'Geležinė Kibirkštis',
+            'Bronzinė Kibirkštis',
+            'Sidabrinė Kibirkštis',
+            'Auksinė Kibirkštis',
+            'Platininė Kibirkštis',
+            'Titaninė Kibirkštis',
+            'Deimantinė Kibirkštis',
+            'Ugnies valdovė'
+          ],
+          accusativeNames: [
+            'Geležinę Kibirkštį',
+            'Bronzinę Kibirkštį',
+            'Sidabrinę Kibirkštį',
+            'Auksinę Kibirkštį',
+            'Platininę Kibirkštį',
+            'Titaninę Kibirkštį',
+            'Deimantinę Kibirkštį',
+            'Ugnies valdovę'
+          ]
+        },
+        zaibas: {
+          id: 'zaibas',
+          partNumber: 2,
+          baseName: 'Žaibas',
+          grayName: 'pilkas Žaibas',
+          digits: 7,
+          sequencesPerBlock: 20,
+          thresholds: [Infinity, 15, 12, 10, 8, 6, 4, 3],
+          tierNames: [
+            'Geležinis Žaibas',
+            'Bronzinis Žaibas',
+            'Sidabrinis Žaibas',
+            'Auksinis Žaibas',
+            'Platininis Žaibas',
+            'Titaninis Žaibas',
+            'Deimantinis Žaibas',
+            'Griaustinio valdovas'
+          ],
+          accusativeNames: [
+            'Geležinį Žaibą',
+            'Bronzinį Žaibą',
+            'Sidabrinį Žaibą',
+            'Auksinį Žaibą',
+            'Platininį Žaibą',
+            'Titaninį Žaibą',
+            'Deimantinį Žaibą',
+            'Griaustinio valdovą'
+          ]
+        },
+        audra: {
+          id: 'audra',
+          partNumber: 3,
+          baseName: 'Audra',
+          grayName: 'pilka Audra',
+          digits: 9,
+          sequencesPerBlock: 24,
+          thresholds: [Infinity, 16, 13, 10, 8, 6, 5, 4],
+          tierNames: [
+            'Geležinė Audra',
+            'Bronzinė Audra',
+            'Sidabrinė Audra',
+            'Auksinė Audra',
+            'Platininė Audra',
+            'Titaninė Audra',
+            'Deimantinė Audra',
+            'Audrų karalienė'
+          ],
+          accusativeNames: [
+            'Geležinę Audrą',
+            'Bronzinę Audrą',
+            'Sidabrinę Audrą',
+            'Auksinę Audrą',
+            'Platininę Audrą',
+            'Titaninę Audrą',
+            'Deimantinę Audrą',
+            'Audrų karalienę'
+          ]
+        }
+      }
+    };
+
+    const STORAGE_KEYS = {
+      config: 'neurolecta_hero_config_v2',
+      progress: 'neurolecta_hero_progress_v2',
+      sound: 'neurolecta_hero_sound_v2'
+    };
+
+    /* =========================================================================
+       2. PERSISTENCE & STATE
+       ========================================================================= */
+    function deepClone(obj) {
+      const cloned = JSON.parse(JSON.stringify(obj));
+      // JSON.stringify converts Infinity to null; restore tier-1 threshold
+      if (cloned && cloned.parts) {
+        Object.keys(cloned.parts).forEach((k) => {
+          if (Array.isArray(cloned.parts[k].thresholds)) {
+            cloned.parts[k].thresholds[0] = Infinity;
+          }
+        });
+      }
+      return cloned;
+    }
+
+    function loadConfig() {
+      const base = deepClone(DEFAULT_CONFIG);
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.config);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.sessionDurationSeconds === 'number' && parsed.sessionDurationSeconds >= 5) {
+          base.sessionDurationSeconds = parsed.sessionDurationSeconds;
+        }
+        if (typeof parsed.allowedErrorsPerBlock === 'number' && parsed.allowedErrorsPerBlock >= 1) {
+          base.allowedErrorsPerBlock = parsed.allowedErrorsPerBlock;
+        }
+        ['kibirkstis', 'zaibas', 'audra'].forEach((id) => {
+          const savedPart = parsed.parts && parsed.parts[id];
+          if (savedPart) {
+            if (typeof savedPart.sequencesPerBlock === 'number' && savedPart.sequencesPerBlock >= 2) {
+              base.parts[id].sequencesPerBlock = savedPart.sequencesPerBlock;
+            }
+            if (Array.isArray(savedPart.thresholds) && savedPart.thresholds.length === 8) {
+              base.parts[id].thresholds = [
+                Infinity,
+                ...savedPart.thresholds.slice(1).map((v, idx) =>
+                  typeof v === 'number' && v > 0 ? v : DEFAULT_CONFIG.parts[id].thresholds[idx + 1]
+                )
+              ];
+            }
+          }
+        });
+      } catch (err) {
+        console.warn('Nepavyko nuskaityti konfigūracijos:', err);
+      }
+      return base;
+    }
+
+    function saveConfig(cfg) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(cfg));
+      } catch (err) {
+        console.warn('Nepavyko išsaugoti konfigūracijos:', err);
+      }
+    }
+
+    function loadProgress() {
+      const fallback = { kibirkstis: 0, zaibas: 0, audra: 0 };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.progress);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return {
+          kibirkstis: Math.min(8, Math.max(0, Number(parsed.kibirkstis) || 0)),
+          zaibas: Math.min(8, Math.max(0, Number(parsed.zaibas) || 0)),
+          audra: Math.min(8, Math.max(0, Number(parsed.audra) || 0))
+        };
+      } catch (err) {
+        console.warn('Nepavyko nuskaityti progreso:', err);
+        return fallback;
+      }
+    }
+
+    function saveProgress(prog) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(prog));
+      } catch (err) {
+        console.warn('Nepavyko išsaugoti progreso:', err);
+      }
+    }
+
+    let config = loadConfig();
+    let progress = loadProgress();
+    let soundEnabled = true;
+    try {
+      soundEnabled = localStorage.getItem(STORAGE_KEYS.sound) !== 'false';
+    } catch (_) {
+      soundEnabled = true;
+    }
+
+    let session = null;
+    let breakModalReadyAt = 0;
+    let currentGalleryHero = 'kibirkstis';
+
+    /* =========================================================================
+       3. WEB AUDIO SOUND EFFECTS (SELF-CONTAINED, NO EXTERNAL AUDIO)
+       ========================================================================= */
+    const SoundFX = (() => {
+      let ctx = null;
+      function getCtx() {
+        if (!soundEnabled) return null;
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        const audio = getCtx();
+        if (!audio) return;
+        try {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          const start = audio.currentTime + delay;
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(volume, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(start);
+          osc.stop(start + duration + 0.02);
+        } catch (_) {}
+      }
+
+      return {
+        correct() {
+          playTone(587.33, 0.09, 'sine', 0.06, 0);
+          playTone(880.0, 0.11, 'sine', 0.05, 0.045);
+        },
+        error() {
+          playTone(240, 0.14, 'triangle', 0.07, 0);
+          playTone(190, 0.16, 'triangle', 0.06, 0.08);
+        },
+        blockDone() {
+          playTone(523.25, 0.14, 'sine', 0.07, 0);
+          playTone(659.25, 0.14, 'sine', 0.07, 0.09);
+          playTone(783.99, 0.22, 'sine', 0.08, 0.18);
+        },
+        tierUp() {
+          playTone(523.25, 0.14, 'triangle', 0.08, 0);
+          playTone(659.25, 0.14, 'triangle', 0.08, 0.1);
+          playTone(783.99, 0.16, 'triangle', 0.09, 0.2);
+          playTone(1046.5, 0.35, 'triangle', 0.1, 0.3);
+        }
+      };
+    })();
+
+    /* =========================================================================
+       4. 27 HERO SVG GENERATOR (3 HEROES x [GRAY + 8 ARMOR TIERS])
+       ========================================================================= */
+    const TIER_PALETTES = [
+      // 0: Pilka (dar nežaista)
+      { bg: '#F1F5F9', primary: '#94A3B8', secondary: '#CBD5E1', accent: '#64748B', glow: 'none' },
+      // 1: Geležinė
+      { bg: '#EEF2F6', primary: '#64748B', secondary: '#94A3B8', accent: '#334155', glow: '#CBD5E1' },
+      // 2: Bronzinė
+      { bg: '#FEF3E7', primary: '#B45309', secondary: '#D97706', accent: '#78350F', glow: '#FDE68A' },
+      // 3: Sidabrinė
+      { bg: '#F1F5F9', primary: '#94A3B8', secondary: '#E2E8F0', accent: '#475569', glow: '#E2E8F0' },
+      // 4: Auksinė
+      { bg: '#FEFCE8', primary: '#EAB308', secondary: '#FACC15', accent: '#A16207', glow: '#FEF08A' },
+      // 5: Platininė
+      { bg: '#F0FDFA', primary: '#0D9488', secondary: '#5EEAD4', accent: '#115E59', glow: '#CCFBF1' },
+      // 6: Titaninė
+      { bg: '#EEF2FF', primary: '#4F46E5', secondary: '#818CF8', accent: '#312E81', glow: '#C7D2FE' },
+      // 7: Deimantinė
+      { bg: '#ECFEFF', primary: '#0284C7', secondary: '#38BDF8', accent: '#0C4A6E', glow: '#BAE6FD' },
+      // 8: Legendinė
+      { bg: '#FAF5FF', primary: '#9333EA', secondary: '#F59E0B', accent: '#581C87', glow: '#FDE047' }
+    ];
+
+    function renderHeroSVG(heroId, tier, size = 100, isSilhouette = false) {
+      const safeTier = Math.min(8, Math.max(0, Number(tier) || 0));
+      const p = isSilhouette
+        ? { bg: '#F1F5F9', primary: '#CBD5E1', secondary: '#E2E8F0', accent: '#94A3B8', glow: 'none' }
+        : TIER_PALETTES[safeTier];
+
+      const hasAura = !isSilhouette && safeTier >= 4;
+      const hasShoulderPads = safeTier >= 2;
+      const hasWings = safeTier >= 6;
+      const hasCrown = !isSilhouette && safeTier === 8;
+
+      // Unique chest emblem per hero
+      let emblem = '';
+      if (heroId === 'kibirkstis') {
+        emblem = `<path d="M50 53 C55 58 56 64 50 69 C44 64 45 58 50 53 Z" fill="${isSilhouette ? '#CBD5E1' : p.secondary}" stroke="${p.accent}" stroke-width="1.5"/>`;
+      } else if (heroId === 'zaibas') {
+        emblem = `<polygon points="52,52 44,61 50,61 48,70 57,59 51,59" fill="${isSilhouette ? '#CBD5E1' : p.secondary}" stroke="${p.accent}" stroke-width="1.2"/>`;
+      } else {
+        emblem = `<path d="M43 58 Q50 52 57 58 Q50 64 43 64 Q50 70 57 65" fill="none" stroke="${isSilhouette ? '#94A3B8' : p.secondary}" stroke-width="2.6" stroke-linecap="round"/>`;
+      }
+
+      // Unique helmet crest per hero
+      let crest = '';
+      if (heroId === 'kibirkstis') {
+        crest = `<path d="M50 10 C56 17 57 24 50 28 C43 24 44 17 50 10 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.6"/>`;
+      } else if (heroId === 'zaibas') {
+        crest = `<polygon points="50,9 58,24 52,22 50,28 48,22 42,24" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.5"/>`;
+      } else {
+        crest = `<path d="M35 23 Q50 8 65 23 Q57 22 50 26 Q43 22 35 23 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.5"/>`;
+      }
+
+      const auraMarkup = hasAura
+        ? `<circle cx="50" cy="52" r="41" fill="none" stroke="${p.glow}" stroke-width="${safeTier >= 7 ? 4 : 2.5}" stroke-dasharray="${safeTier === 8 ? '6 4' : 'none'}" opacity="0.9"/>`
+        : '';
+
+      const wingsMarkup = hasWings
+        ? `
+          <path d="M26 48 L10 35 L15 54 L26 60 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.5" opacity="${isSilhouette ? 0.5 : 0.95}"/>
+          <path d="M74 48 L90 35 L85 54 L74 60 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.5" opacity="${isSilhouette ? 0.5 : 0.95}"/>
+        `
+        : '';
+
+      const shoulderMarkup = hasShoulderPads
+        ? `
+          <path d="M23 52 Q25 42 36 45 L33 57 Q25 57 23 52 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.6"/>
+          <path d="M77 52 Q75 42 64 45 L67 57 Q75 57 77 52 Z" fill="${p.secondary}" stroke="${p.accent}" stroke-width="1.6"/>
+        `
+        : '';
+
+      const crownMarkup = hasCrown
+        ? `<polygon points="36,20 41,10 50,16 59,10 64,20" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>`
+        : '';
+
+      const eyesMarkup = isSilhouette
+        ? `<rect x="40" y="34" width="20" height="4" rx="2" fill="#94A3B8" opacity="0.6"/>`
+        : `<circle cx="44" cy="36" r="2.3" fill="#FFFFFF"/><circle cx="56" cy="36" r="2.3" fill="#FFFFFF"/>`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${heroId}">
+          <circle cx="50" cy="50" r="46" fill="${p.bg}" />
+          ${auraMarkup}
+          ${wingsMarkup}
+          <!-- Body / Armor -->
+          <path d="M31 50 Q50 43 69 50 L65 82 Q50 88 35 82 Z" fill="${p.primary}" stroke="${p.accent}" stroke-width="2"/>
+          ${shoulderMarkup}
+          <!-- Chest Plate -->
+          <path d="M38 51 L62 51 L59 73 L50 78 L41 73 Z" fill="${p.accent}" opacity="0.22"/>
+          ${emblem}
+          <!-- Helmet -->
+          <circle cx="50" cy="35" r="15" fill="${p.primary}" stroke="${p.accent}" stroke-width="2"/>
+          <!-- Visor -->
+          <rect x="38" y="31" width="24" height="10" rx="5" fill="${p.accent}"/>
+          ${eyesMarkup}
+          ${crest}
+          ${crownMarkup}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       5. FORMATTING & TIER LOGIC HELPERS
+       ========================================================================= */
+    function formatLtDecimal(num) {
+      return (Number(num) || 0).toFixed(1).replace('.', ',');
+    }
+
+    function formatSecondsMMSS(totalSec) {
+      const clamped = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function computeEarnedTier(heroId, avgSeconds) {
+      const thresholds = config.parts[heroId].thresholds;
+      let earned = 1; // Baigus prisėdimą visada mažiausiai 1-oji pakopa
+      for (let i = 1; i < thresholds.length; i++) {
+        if (avgSeconds <= thresholds[i]) {
+          earned = i + 1;
+        }
+      }
+      return earned;
+    }
+
+    function getHeroDisplayName(heroId, tier) {
+      const part = config.parts[heroId];
+      if (!tier || tier <= 0) return part.grayName;
+      return part.tierNames[Math.min(8, tier) - 1];
+    }
+
+    function getNextGoalText(heroId, currentTier) {
+      const part = config.parts[heroId];
+      if (currentTier <= 0) {
+        return 'Kitas tikslas: baik prisėdimą';
+      }
+      if (currentTier >= 8) {
+        return 'Pasiekta aukščiausia pakopa!';
+      }
+      const nextThreshold = part.thresholds[currentTier];
+      const formatted = Number.isInteger(nextThreshold)
+        ? String(nextThreshold)
+        : formatLtDecimal(nextThreshold);
+      return `Kita pakopa: ≤ ${formatted} s`;
+    }
+
+    function generateSequence(digits) {
+      let seq = '';
+      for (let i = 0; i < digits; i++) {
+        seq += String(Math.floor(Math.random() * 10));
+      }
+      // Avoid all identical digits like 55555
+      if (/^(\d)\1+$/.test(seq)) {
+        return generateSequence(digits);
+      }
+      return seq;
+    }
+
+    function generateBlockSequences(digits, count) {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        let next = generateSequence(digits);
+        let guard = 0;
+        while (i > 0 && next === list[i - 1] && guard < 10) {
+          next = generateSequence(digits);
+          guard++;
+        }
+        list.push(next);
+      }
+      return list;
+    }
+
+    /* =========================================================================
+       6. HEADER, LOBBY & GALLERY RENDERING
+       ========================================================================= */
+    function updateSoundIcon() {
+      const btn = document.getElementById('btnSoundToggle');
+      if (soundEnabled) {
+        btn.innerHTML = `
+          <svg class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
+          </svg>
+        `;
+      } else {
+        btn.innerHTML = `
+          <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        `;
+      }
+    }
+
+    function updateTestModeBadge() {
+      const badge = document.getElementById('testModeBadge');
+      const isFullProd = config.sessionDurationSeconds === 1200;
+      if (!isFullProd) {
+        badge.textContent = `Testavimas · ${formatSecondsMMSS(config.sessionDurationSeconds)}`;
+        badge.classList.remove('hidden');
+        badge.classList.add('sm:inline-flex');
+      } else {
+        badge.classList.add('hidden');
+        badge.classList.remove('sm:inline-flex');
+      }
+    }
+
+    function renderLobby() {
+      const container = document.getElementById('lobbyCards');
+      container.innerHTML = '';
+
+      ['kibirkstis', 'zaibas', 'audra'].forEach((id) => {
+        const part = config.parts[id];
+        const tier = progress[id];
+        const displayName = getHeroDisplayName(id, tier);
+        const nextGoal = getNextGoalText(id, tier);
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-300 transition p-6 flex flex-col items-center text-center gap-4';
+
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between text-xs font-semibold text-slate-500">
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${part.partNumber} dalis</span>
+            <span>${part.digits} skaitm. seka</span>
+          </div>
+
+          <div class="w-32 h-32 rounded-3xl bg-slate-50 border border-slate-200/70 flex items-center justify-center">
+            ${renderHeroSVG(id, tier, 112)}
+          </div>
+
+          <div class="space-y-1">
+            <h3 class="text-xl font-extrabold text-slate-800 capitalize">${displayName}</h3>
+            <div class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-full px-3 py-1 inline-block">
+              ${nextGoal}
+            </div>
+          </div>
+
+          <button data-start-hero="${id}" class="mt-auto w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-sm shadow-indigo-200 transition active:scale-[0.98]">
+            Pradėti
+          </button>
+        `;
+
+        card.querySelector('[data-start-hero]').addEventListener('click', () => startSession(id));
+        container.appendChild(card);
+      });
+    }
+
+    function openGallery(heroId = 'kibirkstis') {
+      currentGalleryHero = heroId;
+      renderGallery();
+      document.getElementById('modalGallery').classList.remove('hidden');
+    }
+
+    function renderGallery() {
+      const tabsEl = document.getElementById('galleryTabs');
+      const gridEl = document.getElementById('galleryGrid');
+      tabsEl.innerHTML = '';
+      gridEl.innerHTML = '';
+
+      ['kibirkstis', 'zaibas', 'audra'].forEach((id) => {
+        const part = config.parts[id];
+        const active = id === currentGalleryHero;
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2.5 text-sm font-bold rounded-t-xl border-b-2 transition ${
+          active
+            ? 'border-indigo-600 text-indigo-700 bg-indigo-50/50'
+            : 'border-transparent text-slate-500 hover:text-slate-700'
+        }`;
+        btn.textContent = `${part.baseName} (${progress[id]}/8)`;
+        btn.addEventListener('click', () => {
+          currentGalleryHero = id;
+          renderGallery();
+        });
+        tabsEl.appendChild(btn);
+      });
+
+      const part = config.parts[currentGalleryHero];
+      const unlockedTier = progress[currentGalleryHero];
+
+      for (let t = 1; t <= 8; t++) {
+        const unlocked = t <= unlockedTier;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-4 flex flex-col items-center text-center gap-2.5 ${
+          unlocked
+            ? 'bg-white border-indigo-200 shadow-xs'
+            : 'bg-slate-50 border-slate-200/80 opacity-80'
+        }`;
+
+        card.innerHTML = `
+          <span class="text-[11px] font-bold uppercase tracking-wider ${unlocked ? 'text-indigo-600' : 'text-slate-400'}">
+            ${t} pakopa
+          </span>
+          <div class="w-24 h-24 rounded-2xl bg-slate-50 flex items-center justify-center">
+            ${renderHeroSVG(currentGalleryHero, t, 88, !unlocked)}
+          </div>
+          <div class="text-xs sm:text-sm font-bold leading-snug ${unlocked ? 'text-slate-800' : 'text-slate-400'}">
+            ${unlocked ? part.tierNames[t - 1] : 'Nepasiekta'}
+          </div>
+        `;
+        gridEl.appendChild(card);
+      }
+    }
+
+    /* =========================================================================
+       7. GAMEPLAY LIFECYCLE & HUD
+       ========================================================================= */
+    function startSession(heroId) {
+      const part = config.parts[heroId];
+      session = {
+        heroId,
+        part,
+        committedWritingSeconds: 0,
+        committedValidTimes: [],
+        previousBlockAvg: null,
+        blockValidWritingSeconds: 0,
+        blockValidTimes: [],
+        blockErrors: 0,
+        rowHadError: [],
+        sequences: [],
+        activeIndex: 0,
+        sequenceStartTime: 0,
+        pendingErrorClear: false,
+        paused: false
+      };
+
+      const tier = progress[heroId];
+      document.getElementById('hudHeroAvatar').innerHTML = renderHeroSVG(heroId, tier, 42);
+      document.getElementById('hudHeroName').textContent = getHeroDisplayName(heroId, tier);
+      document.getElementById('hudNextGoal').textContent = getNextGoalText(heroId, tier);
+
+      document.getElementById('viewLobby').classList.add('hidden');
+      document.getElementById('viewGameplay').classList.remove('hidden');
+
+      startNewBlock();
+    }
+
+    function startNewBlock() {
+      if (!session) return;
+      session.blockValidWritingSeconds = 0;
+      session.blockValidTimes = [];
+      session.blockErrors = 0;
+      session.activeIndex = 0;
+      session.pendingErrorClear = false;
+      session.paused = false;
+      session.sequences = generateBlockSequences(session.part.digits, session.part.sequencesPerBlock);
+      session.rowHadError = new Array(session.sequences.length).fill(false);
+
+      renderLifeKeys();
+      updateProgressBarHUD();
+      renderBlockRows();
+      scrollRowToCenter(0);
+
+      const firstInput = document.getElementById('seq-input-0');
+      if (firstInput) {
+        firstInput.focus({ preventScroll: true });
+      }
+      session.sequenceStartTime = performance.now();
+    }
+
+    function renderLifeKeys() {
+      const wrap = document.getElementById('hudLifeKeys');
+      wrap.innerHTML = '';
+      const total = config.allowedErrorsPerBlock;
+      const remaining = Math.max(0, total - (session ? session.blockErrors : 0));
+
+      for (let i = 0; i < total; i++) {
+        const active = i < remaining;
+        const keyEl = document.createElement('span');
+        keyEl.className = `inline-flex items-center justify-center w-7 h-7 rounded-lg border transition-all ${
+          active
+            ? 'bg-amber-50 border-amber-300 text-amber-500 shadow-2xs'
+            : 'bg-slate-100 border-slate-200 text-slate-300'
+        }`;
+        keyEl.innerHTML = `
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.65 10A5.99 5.99 0 007 6a6 6 0 100 12 5.99 5.99 0 005.65-4H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 110-4 2 2 0 010 4z"/>
+          </svg>
+        `;
+        wrap.appendChild(keyEl);
+      }
+    }
+
+    function updateProgressBarHUD() {
+      if (!session) return;
+      const target = config.sessionDurationSeconds;
+      const committed = session.committedWritingSeconds;
+      const pendingTotal = committed + session.blockValidWritingSeconds;
+
+      const committedPct = Math.min(100, (committed / target) * 100);
+      const pendingPct = Math.min(100, (pendingTotal / target) * 100);
+
+      document.getElementById('hudProgressCommitted').style.width = `${committedPct}%`;
+      document.getElementById('hudProgressPending').style.width = `${pendingPct}%`;
+      document.getElementById('hudTimeText').textContent =
+        `${formatSecondsMMSS(committed)} / ${formatSecondsMMSS(target)}`;
+    }
+
+    function renderBlockRows() {
+      const listEl = document.getElementById('sequenceList');
+      listEl.innerHTML = '';
+
+      const digits = session.part.digits;
+      const inputWidthClass = digits <= 5 ? 'w-40 sm:w-48' : digits <= 7 ? 'w-52 sm:w-60' : 'w-60 sm:w-72';
+
+      session.sequences.forEach((seq, idx) => {
+        const isFirst = idx === 0;
+        const row = document.createElement('div');
+        row.id = `seq-row-${idx}`;
+        row.className = `flex items-center justify-between gap-3 sm:gap-5 px-4 py-2.5 rounded-2xl border-2 transition-colors duration-100 ${
+          isFirst
+            ? 'bg-indigo-50/70 border-indigo-500 shadow-xs'
+            : 'bg-slate-50/60 border-transparent opacity-60'
+        }`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+            <span class="w-6 text-right text-xs font-bold text-slate-400 select-none">${idx + 1}.</span>
+            <span class="seq-digits text-[26px] sm:text-[30px] leading-tight font-bold text-slate-900 select-none">${seq}</span>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <input
+              id="seq-input-${idx}"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="${digits}"
+              ${isFirst ? '' : 'disabled'}
+              class="seq-digits ${inputWidthClass} px-3.5 py-1.5 rounded-xl text-[26px] sm:text-[30px] leading-tight font-bold text-slate-900 bg-white border-2 ${
+                isFirst ? 'border-indigo-400 focus:border-indigo-600' : 'border-slate-200 bg-slate-100/70'
+              } focus:outline-none transition-colors"
+              aria-label="Sekos ${idx + 1} įvedimo laukas"
+            />
+            <span id="seq-status-${idx}" class="w-6 h-6 flex items-center justify-center text-emerald-600 font-bold"></span>
+          </div>
+        `;
+
+        const inputEl = row.querySelector('input');
+        inputEl.addEventListener('keydown', (e) => handleInputKeydown(e, idx));
+        inputEl.addEventListener('input', (e) => handleInputChange(e, idx));
+        listEl.appendChild(row);
+      });
+    }
+
+    // Instant (0 ms) lock around row 3-4 (~42% from container top)
+    function scrollRowToCenter(idx) {
+      const container = document.getElementById('blockContainer');
+      const row = document.getElementById(`seq-row-${idx}`);
+      if (!container || !row) return;
+
+      if (idx <= 2) {
+        // Rows 1, 2, 3 stay at their natural top positions
+        container.scrollTop = 0;
+        return;
+      }
+
+      // From row 4 onwards, lock active row at ~42% of container height instantly
+      const anchorOffset = container.clientHeight * 0.42;
+      const targetScrollTop = Math.max(0, row.offsetTop - anchorOffset);
+      container.scrollTop = targetScrollTop;
+    }
+
+    function handleInputKeydown(e, idx) {
+      if (!session || session.paused || idx !== session.activeIndex) return;
+      const inputEl = e.target;
+
+      // If in error state, pressing any digit immediately clears the wrong value and enters the new digit seamlessly!
+      if (session.pendingErrorClear) {
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          session.pendingErrorClear = false;
+          session.sequenceStartTime = performance.now();
+          inputEl.classList.remove('border-rose-400', 'bg-rose-50', 'animate-shake');
+          inputEl.classList.add('border-indigo-400', 'bg-white');
+          inputEl.value = e.key;
+          handleInputChange({ target: inputEl }, idx);
+          return;
+        }
+        if (e.key === 'Backspace' || e.key === 'Escape') {
+          e.preventDefault();
+          session.pendingErrorClear = false;
+          session.sequenceStartTime = performance.now();
+          inputEl.classList.remove('border-rose-400', 'bg-rose-50', 'animate-shake');
+          inputEl.classList.add('border-indigo-400', 'bg-white');
+          inputEl.value = '';
+          return;
+        }
+      }
+    }
+
+    function handleInputChange(e, idx) {
+      if (!session || session.paused || idx !== session.activeIndex) return;
+      const inputEl = e.target;
+      const target = session.sequences[idx];
+
+      // Strip any non-digit characters immediately
+      const clean = inputEl.value.replace(/\D/g, '').slice(0, target.length);
+      if (inputEl.value !== clean) {
+        inputEl.value = clean;
+      }
+
+      if (clean.length === target.length) {
+        if (clean === target) {
+          // CORRECT! Zero-delay synchronous transition
+          const elapsed = (performance.now() - session.sequenceStartTime) / 1000;
+          if (!session.rowHadError[idx]) {
+            session.blockValidTimes.push(elapsed);
+            session.blockValidWritingSeconds += elapsed;
+          }
+
+          SoundFX.correct();
+          updateProgressBarHUD();
+
+          // Mark current row completed
+          const currRow = document.getElementById(`seq-row-${idx}`);
+          const currStatus = document.getElementById(`seq-status-${idx}`);
+          currRow.className = 'flex items-center justify-between gap-3 sm:gap-5 px-4 py-2.5 rounded-2xl border-2 bg-emerald-50/50 border-emerald-200/80 transition-colors duration-100';
+          inputEl.disabled = true;
+          inputEl.classList.remove('border-indigo-300', 'border-indigo-400', 'focus:border-indigo-600', 'bg-white');
+          inputEl.classList.add('border-emerald-200', 'bg-emerald-50/40');
+          currStatus.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+
+          const nextIdx = idx + 1;
+          if (nextIdx < session.sequences.length) {
+            session.activeIndex = nextIdx;
+            session.pendingErrorClear = false;
+
+            const nextRow = document.getElementById(`seq-row-${nextIdx}`);
+            const nextInput = document.getElementById(`seq-input-${nextIdx}`);
+            nextRow.className = 'flex items-center justify-between gap-3 sm:gap-5 px-4 py-2.5 rounded-2xl border-2 bg-indigo-50/70 border-indigo-500 shadow-xs transition-colors duration-100';
+            nextInput.disabled = false;
+            nextInput.classList.remove('border-slate-200', 'bg-slate-100/70');
+            nextInput.classList.add('border-indigo-400', 'focus:border-indigo-600', 'bg-white');
+            nextInput.classList.add('border-indigo-300', 'focus:border-indigo-600', 'bg-white');
+
+            // Focus synchronously (0ms delay!)
+            nextInput.focus({ preventScroll: true });
+            session.sequenceStartTime = performance.now();
+            scrollRowToCenter(nextIdx);
+          } else {
+            // Last sequence in block completed!
+            completeBlock();
+          }
+        } else {
+          // INCORRECT SEQUENCE
+          session.blockErrors += 1;
+          session.rowHadError[idx] = true;
+          renderLifeKeys();
+          SoundFX.error();
+
+          if (session.blockErrors > config.allowedErrorsPerBlock) {
+            // Block failed (> allowed errors) -> restart block, keep session bar intact
+            session.paused = true;
+            inputEl.blur();
+            document.getElementById('blockFailText').textContent =
+              `Bloke suklydai daugiau nei ${config.allowedErrorsPerBlock} kartus. Nieko tokio — pradedame šį bloką iš naujo! Anksčiau surinktas laikas išliko.`;
+            document.getElementById('modalBlockFail').classList.remove('hidden');
+          } else {
+            // Gentle shake & pending-clear state
+            session.pendingErrorClear = true;
+            inputEl.classList.remove('border-indigo-300', 'bg-white', 'animate-shake');
+            void inputEl.offsetWidth; // trigger reflow for animation replay
+            inputEl.classList.add('border-rose-400', 'bg-rose-50', 'animate-shake');
+          }
+        }
+      }
+    }
+
+    function completeBlock() {
+      session.paused = true;
+
+      // Commit this block's valid writing time & times
+      const blockAvg = session.blockValidTimes.length > 0
+        ? session.blockValidTimes.reduce((a, b) => a + b, 0) / session.blockValidTimes.length
+        : 0;
+
+      session.committedWritingSeconds += session.blockValidWritingSeconds;
+      session.committedValidTimes.push(...session.blockValidTimes);
+      session.blockValidWritingSeconds = 0;
+      updateProgressBarHUD();
+
+      // Check if session duration target is reached
+      if (session.committedWritingSeconds >= config.sessionDurationSeconds) {
+        finishSession();
+        return;
+      }
+
+      // Otherwise show Between-Block Break Modal
+      SoundFX.blockDone();
+
+      let message = 'Puiki pradžia!';
+      if (session.previousBlockAvg !== null && blockAvg > 0) {
+        const diff = session.previousBlockAvg - blockAvg; // positive means faster
+        const relDiff = diff / session.previousBlockAvg;
+        if (diff > 0.25 || relDiff > 0.05) {
+          message = 'Greitėji! Taip ir toliau.';
+        } else if (diff < -0.25 || relDiff < -0.05) {
+          message = 'Puikiai susikaupei. Pirmyn į kitą bloką!';
+        } else {
+          message = 'Stabiliai dirbi, šaunuolis!';
+        }
+      }
+      session.previousBlockAvg = blockAvg;
+
+      const tier = progress[session.heroId];
+      document.getElementById('breakHeroAvatar').innerHTML = renderHeroSVG(session.heroId, tier, 112);
+      document.getElementById('breakMessage').textContent = message;
+      document.getElementById('breakBlockAvg').textContent = `${formatLtDecimal(blockAvg)} s`;
+
+      const pct = Math.min(100, (session.committedWritingSeconds / config.sessionDurationSeconds) * 100);
+      document.getElementById('breakProgressBar').style.width = `${pct}%`;
+      document.getElementById('breakProgressText').textContent =
+        `${formatSecondsMMSS(session.committedWritingSeconds)} / ${formatSecondsMMSS(config.sessionDurationSeconds)}`;
+
+      breakModalReadyAt = performance.now() + 400;
+      document.getElementById('modalBlockBreak').classList.remove('hidden');
+    }
+
+    function finishSession() {
+      const heroId = session.heroId;
+      const part = session.part;
+      const oldTier = progress[heroId];
+
+      const sessionAvg = session.committedValidTimes.length > 0
+        ? session.committedValidTimes.reduce((a, b) => a + b, 0) / session.committedValidTimes.length
+        : 0;
+
+      const earnedTier = computeEarnedTier(heroId, sessionAvg);
+      const newTier = Math.max(oldTier, earnedTier);
+      const upgraded = newTier > oldTier;
+      const jump = newTier - oldTier;
+
+      if (upgraded) {
+        progress[heroId] = newTier;
+        saveProgress(progress);
+      }
+
+      document.getElementById('endHeroAvatar').innerHTML = renderHeroSVG(heroId, newTier, 128);
+      document.getElementById('endAvgTime').textContent = `${formatLtDecimal(sessionAvg)} s`;
+
+      const jumpBadge = document.getElementById('endJumpBadge');
+      const titleEl = document.getElementById('endTitle');
+      const subEl = document.getElementById('endSubtitle');
+
+      if (upgraded) {
+        SoundFX.tierUp();
+        titleEl.textContent = `Tu pasiekei ${part.accusativeNames[newTier - 1]}!`;
+        subEl.textContent = 'Nuostabus darbas! Tavo herojus sustiprėjo ir gavo naujus šarvus.';
+        if (jump > 1) {
+          const word = (jump >= 2 && jump <= 9) ? 'pakopas' : 'pakopų';
+          jumpBadge.textContent = `Sveikinu, peršokai ${jump} ${word}!`;
+          jumpBadge.classList.remove('hidden');
+        } else {
+          jumpBadge.classList.add('hidden');
+        }
+        startFireworks();
+      } else {
+        SoundFX.blockDone();
+        jumpBadge.classList.add('hidden');
+        titleEl.textContent = 'Prisėdimas baigtas!';
+        subEl.textContent = 'Puikiai padirbėjai! Kiekviena treniruotė stiprina tavo įgūdžius ir susikaupimą.';
+      }
+
+      document.getElementById('modalSessionEnd').classList.remove('hidden');
+    }
+
+    function returnToLobby() {
+      stopFireworks();
+      session = null;
+      document.getElementById('modalSessionEnd').classList.add('hidden');
+      document.getElementById('modalExitConfirm').classList.add('hidden');
+      document.getElementById('modalBlockBreak').classList.add('hidden');
+      document.getElementById('modalBlockFail').classList.add('hidden');
+      document.getElementById('viewGameplay').classList.add('hidden');
+      document.getElementById('viewLobby').classList.remove('hidden');
+      renderLobby();
+    }
+
+    /* =========================================================================
+       8. FIREWORKS CANVAS ANIMATION (SESSION TIER UP)
+       ========================================================================= */
+    let fwAnimId = null;
+    function startFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#6366F1', '#F59E0B', '#10B981', '#EC4899', '#38BDF8', '#FACC15'];
+
+      function burst() {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6);
+        const cy = canvas.height * (0.18 + Math.random() * 0.42);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 36; i++) {
+          const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.15;
+          const speed = 2 + Math.random() * 4.5;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color,
+            size: 2.5 + Math.random() * 2.5
+          });
+        }
+      }
+
+      burst();
+      let frame = 0;
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+        if (frame % 42 === 0 && frame < 220) burst();
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.alpha -= 0.015;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        fwAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopFireworks() {
+      if (fwAnimId) {
+        cancelAnimationFrame(fwAnimId);
+        fwAnimId = null;
+      }
+      const canvas = document.getElementById('fireworksCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* =========================================================================
+       9. SETTINGS MODAL LOGIC
+       ========================================================================= */
+    function openSettingsModal() {
+      document.getElementById('cfgSessionSeconds').value = config.sessionDurationSeconds;
+      document.getElementById('cfgAllowedErrors').value = config.allowedErrorsPerBlock;
+      document.getElementById('resetProgressConfirmWrap').classList.add('hidden');
+
+      const partsWrap = document.getElementById('cfgPartsContainer');
+      partsWrap.innerHTML = '';
+
+      ['kibirkstis', 'zaibas', 'audra'].forEach((id) => {
+        const part = config.parts[id];
+        const block = document.createElement('div');
+        block.className = 'p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5';
+        block.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">${part.baseName} (${part.digits} skaitm.)</span>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+              Sekų bloke:
+              <input data-cfg-seq="${id}" type="number" min="2" max="50" value="${part.sequencesPerBlock}" class="w-16 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-800 font-bold" />
+            </label>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 text-center">
+            ${part.thresholds.slice(1).map((val, idx) => `
+              <div>
+                <div class="text-[11px] font-semibold text-slate-500 mb-0.5">${idx + 2} pak.</div>
+                <input data-cfg-th="${id}_${idx + 1}" type="number" step="0.5" min="0.5" max="60" value="${val}" class="w-full px-1.5 py-1 rounded-lg border border-slate-300 bg-white text-center text-xs font-bold text-slate-800" />
+              </div>
+            `).join('')}
+          </div>
+        `;
+        partsWrap.appendChild(block);
+      });
+
+      document.getElementById('modalSettings').classList.remove('hidden');
+    }
+
+    function saveSettingsFromModal() {
+      const sec = Math.max(5, Number(document.getElementById('cfgSessionSeconds').value) || 1200);
+      const errs = Math.max(1, Number(document.getElementById('cfgAllowedErrors').value) || 5);
+
+      config.sessionDurationSeconds = sec;
+      config.allowedErrorsPerBlock = errs;
+
+      ['kibirkstis', 'zaibas', 'audra'].forEach((id) => {
+        const seqInput = document.querySelector(`[data-cfg-seq="${id}"]`);
+        if (seqInput) {
+          config.parts[id].sequencesPerBlock = Math.max(2, Number(seqInput.value) || DEFAULT_CONFIG.parts[id].sequencesPerBlock);
+        }
+        const newThresholds = [Infinity];
+        for (let i = 1; i <= 7; i++) {
+          const thInput = document.querySelector(`[data-cfg-th="${id}_${i}"]`);
+          newThresholds.push(Math.max(0.5, Number(thInput?.value) || DEFAULT_CONFIG.parts[id].thresholds[i]));
+        }
+        config.parts[id].thresholds = newThresholds;
+      });
+
+      saveConfig(config);
+      updateTestModeBadge();
+      document.getElementById('modalSettings').classList.add('hidden');
+      renderLobby();
+    }
+
+    /* =========================================================================
+       10. EVENT LISTENERS & INITIALIZATION
+       ========================================================================= */
+    document.getElementById('btnSoundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(STORAGE_KEYS.sound, String(soundEnabled));
+      updateSoundIcon();
+      if (soundEnabled) SoundFX.correct();
+    });
+
+    document.getElementById('btnOpenGallery').addEventListener('click', () => openGallery());
+    document.getElementById('btnCloseGallery').addEventListener('click', () => {
+      document.getElementById('modalGallery').classList.add('hidden');
+    });
+
+    document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+    document.getElementById('btnCloseSettings').addEventListener('click', () => {
+      document.getElementById('modalSettings').classList.add('hidden');
+    });
+    document.getElementById('btnCancelSettings').addEventListener('click', () => {
+      document.getElementById('modalSettings').classList.add('hidden');
+    });
+    document.getElementById('btnSaveSettings').addEventListener('click', saveSettingsFromModal);
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('cfgSessionSeconds').value = btn.dataset.presetSec;
+      });
+    });
+
+    document.getElementById('btnResetConfig').addEventListener('click', () => {
+      config = deepClone(DEFAULT_CONFIG);
+      saveConfig(config);
+      updateTestModeBadge();
+      openSettingsModal();
+    });
+
+    document.getElementById('btnResetProgress').addEventListener('click', () => {
+      document.getElementById('resetProgressConfirmWrap').classList.remove('hidden');
+    });
+    document.getElementById('btnResetProgressNo').addEventListener('click', () => {
+      document.getElementById('resetProgressConfirmWrap').classList.add('hidden');
+    });
+    document.getElementById('btnResetProgressYes').addEventListener('click', () => {
+      progress = { kibirkstis: 0, zaibas: 0, audra: 0 };
+      saveProgress(progress);
+      document.getElementById('resetProgressConfirmWrap').classList.add('hidden');
+      renderLobby();
+    });
+
+    // Gameplay modals
+    document.getElementById('btnExitGame').addEventListener('click', () => {
+      if (session) session.paused = true;
+      document.getElementById('modalExitConfirm').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelExit').addEventListener('click', () => {
+      document.getElementById('modalExitConfirm').classList.add('hidden');
+      if (session) {
+        session.paused = false;
+        const activeInput = document.getElementById(`seq-input-${session.activeIndex}`);
+        if (activeInput) activeInput.focus();
+      }
+    });
+    document.getElementById('btnConfirmExit').addEventListener('click', returnToLobby);
+
+    document.getElementById('btnContinueBlock').addEventListener('click', () => {
+      document.getElementById('modalBlockBreak').classList.add('hidden');
+      startNewBlock();
+    });
+
+    document.getElementById('btnRestartBlock').addEventListener('click', () => {
+      document.getElementById('modalBlockFail').classList.add('hidden');
+      startNewBlock();
+    });
+
+    document.getElementById('btnEndToLobby').addEventListener('click', returnToLobby);
+    document.getElementById('btnEndToGallery').addEventListener('click', () => {
+      const heroId = session ? session.heroId : 'kibirkstis';
+      returnToLobby();
+      openGallery(heroId);
+    });
+
+    // Keep focus glued to active input when clicking inside block container
+    document.getElementById('blockContainer').addEventListener('click', () => {
+      if (session && !session.paused) {
+        const activeInput = document.getElementById(`seq-input-${session.activeIndex}`);
+        if (activeInput) activeInput.focus();
+      }
+    });
+
+    // Allow Enter/Space to dismiss Between-Block Break modal after 400ms safety guard
+    window.addEventListener('keydown', (e) => {
+      const breakModal = document.getElementById('modalBlockBreak');
+      if (!breakModal.classList.contains('hidden')) {
+        if ((e.key === 'Enter' || e.key === ' ') && performance.now() >= breakModalReadyAt) {
+          e.preventDefault();
+          breakModal.classList.add('hidden');
+          startNewBlock();
+        }
+      }
+    });
+
+    // Boot
+    updateSoundIcon();
+    updateTestModeBadge();
+    renderLobby();
+  </script>
+</body>
+</html>
