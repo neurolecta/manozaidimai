@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rask vienetą</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+/* Layout: a pale sea-fog desk with one loud object, the flash window: cream paper, viewfinder corners, large Andika letters.
+   Setup sits beside the window on wide screens and under it on phones; during a cycle everything but the window steps back.
+   Single light theme on purpose: the stimulus must look the same on every device. */
+:root{
+  --desk:#E6EDF1; --paper:#FFFDF7; --ink:#26252B; --muted:#5E5A52; --line:#D6D0C3;
+  --sea:#2F5F8A; --sea-deep:#234A6C; --sea-soft:#DCE8F2;
+  --prefix:#7447B0; --prefix-soft:#EFE7F9;
+  --root:#9A5208; --root-soft:#FBEBD3;
+  --ending:#276B3A; --ending-soft:#E1F1E3;
+  --ok:#2E7D4F; --ok-soft:#DFF0E4; --bad:#B4442E; --bad-soft:#F8E2DB;
+  --f-display:"Baloo 2","Trebuchet MS","Segoe UI",sans-serif;
+  --f-read:"Andika","Verdana","DejaVu Sans",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--f-read);font-size:17px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+[hidden]{display:none !important}
+
+.view{max-width:1080px;margin:0 auto;padding:22px 16px 48px;display:grid;gap:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font:800 2.4rem/1 var(--f-display);margin:0;letter-spacing:-.01em}
+.spark{width:34px;height:34px;color:var(--sea);flex:none}
+.lead{margin:0;max-width:60ch;color:var(--muted);font-size:1.05rem}
+h2{font:700 1.2rem/1.2 var(--f-display);margin:0;text-wrap:balance}
+.note{margin:0;color:var(--muted);font-size:.9rem;max-width:62ch}
+.num{font-variant-numeric:tabular-nums}
+
+/* buttons */
+.btn{font:700 1.05rem/1.1 var(--f-display);border-radius:12px;border:2px solid var(--sea);background:var(--paper);color:var(--sea-deep);padding:.7rem 1.1rem;min-height:46px;cursor:pointer}
+.btn:hover{background:var(--sea-soft)}
+.btn.primary{background:var(--sea);color:#fff}
+.btn.primary:hover{background:var(--sea-deep)}
+.btn.big{font-size:1.5rem;min-height:68px;border-radius:18px;padding:.8rem 1.8rem}
+.btn.mid{font-size:1.15rem;min-height:56px;border-radius:14px}
+.btn.small{min-height:40px;padding:.4rem .8rem;font-size:1rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--sea-deep);font:700 1rem/1.1 var(--f-display);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.4rem .3rem;min-height:44px}
+
+/* the window */
+.win{position:relative;background:var(--paper);border:2px solid var(--ink);border-radius:24px;height:clamp(190px,22vw,270px);display:grid;place-items:center;overflow:hidden;--fs:72px;--ls:0em}
+.win.big{height:clamp(210px,36vw,340px)}
+.win .c{position:absolute;width:28px;height:28px;border:3px solid var(--sea)}
+.win .c.tl{top:14px;left:14px;border-right:0;border-bottom:0;border-top-left-radius:9px}
+.win .c.tr{top:14px;right:14px;border-left:0;border-bottom:0;border-top-right-radius:9px}
+.win .c.bl{bottom:14px;left:14px;border-right:0;border-top:0;border-bottom-left-radius:9px}
+.win .c.br{bottom:14px;right:14px;border-left:0;border-top:0;border-bottom-right-radius:9px}
+.layer{grid-area:1/1;visibility:hidden;text-align:center;max-width:94%}
+.layer.on{visibility:visible}
+.fix{width:12px;height:12px;border-radius:50%;background:var(--sea)}
+.stim,.mask,.word{font-family:var(--f-read);font-weight:400;font-size:var(--fs);line-height:1.15;letter-spacing:var(--ls);margin-right:calc(var(--ls) * -1);white-space:nowrap;color:var(--ink)}
+.mask{color:#6f6a60}
+.fbwrap{display:grid;gap:6px;justify-items:center}
+.fbwrap .word{font-size:calc(var(--fs) * .78)}
+.fbwrap .word u{text-decoration-thickness:.08em;text-underline-offset:.14em;text-decoration-color:var(--sea)}
+.fbwrap .cap{margin:0;font-size:1.05rem;color:var(--muted)}
+.ic{display:inline-flex}
+.ic.good{color:var(--ok)}
+.ic.poor{color:var(--bad)}
+.ic.good svg,.ic.poor svg{width:52px;height:52px}
+
+/* home */
+.home-grid{display:grid;gap:26px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+.stagecol{display:grid;gap:14px;position:sticky;top:16px}
+.under{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.setup{display:grid;gap:22px}
+.block{display:grid;gap:10px}
+.ugroup{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:8px;align-items:start}
+.glabel{color:var(--muted);font-size:.9rem;padding-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;font:400 1.15rem/1 var(--f-read);padding:9px 12px 13px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px;--tc:var(--sea);--ts:var(--sea-soft)}
+.chip::after{content:"";position:absolute;left:9px;right:9px;bottom:5px;height:4px;border-radius:2px;background:var(--tc)}
+.chip.t-prefix{--tc:var(--prefix);--ts:var(--prefix-soft)}
+.chip.t-root{--tc:var(--root);--ts:var(--root-soft)}
+.chip.t-ending{--tc:var(--ending);--ts:var(--ending-soft)}
+.chip[aria-pressed="true"]{border-color:var(--tc);background:var(--ts)}
+.chip.add{font:700 1rem/1 var(--f-display);color:var(--sea-deep);border-style:dashed;padding-bottom:10px}
+.chip.add::after{display:none}
+.chip.stage{font:700 1rem/1.1 var(--f-display);padding:10px 12px;display:inline-flex;gap:8px;align-items:center}
+.chip.stage::after{display:none}
+.chip.stage b{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--line);font-weight:700;font-size:.9rem}
+.chip.stage[aria-pressed="true"] b{background:var(--sea);color:#fff}
+.chip.stage[aria-pressed="false"]{color:var(--muted)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;background:var(--tc);vertical-align:middle;margin-right:6px}
+.pill{display:inline-block;font-family:var(--f-read);padding:.1em .6em .15em;border-radius:999px;border:2px solid var(--tc,var(--sea));background:var(--ts,var(--sea-soft));letter-spacing:var(--ls,0)}
+.pill.t-prefix{--tc:var(--prefix);--ts:var(--prefix-soft)}
+.pill.t-root{--tc:var(--root);--ts:var(--root-soft)}
+.pill.t-ending{--tc:var(--ending);--ts:var(--ending-soft)}
+.unitinfo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.92rem;color:var(--muted)}
+.unitinfo .pill{font-size:.85rem;color:var(--ink)}
+.panel{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.panel label{display:grid;gap:4px;font-size:.92rem}
+.panel input[type=text],.panel textarea,.form input[type=text],.form select{border:2px solid var(--line);border-radius:10px;background:#fff;padding:.45rem .6rem;min-height:42px}
+.panel textarea{min-height:64px;resize:vertical;width:100%}
+.msg{margin:0;font-size:.9rem;color:var(--bad)}
+.form{display:grid;gap:10px}
+.form .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.95rem}
+.form select,.form input[type=text]{max-width:58%}
+.form input[type=range]{width:100%;accent-color:var(--sea);min-height:30px;margin:0}
+.form .check{display:flex;gap:.55rem;align-items:center;font-size:.95rem;cursor:pointer}
+.form .check input{width:20px;height:20px;accent-color:var(--sea)}
+.keyslot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.keyslot .btn[aria-pressed="true"]{background:var(--sea);color:#fff}
+details.how{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+details.how summary{cursor:pointer;font:700 1.05rem var(--f-display)}
+details.how ul{margin:.6rem 0 .2rem;padding-left:1.2rem;display:grid;gap:.45rem;max-width:74ch;font-size:.95rem}
+
+/* run */
+#v-run{max-width:860px;gap:16px}
+.runbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.steps{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.steps li{display:inline-flex;align-items:center;gap:6px;font:700 .9rem/1 var(--f-display);color:var(--muted);padding:4px 10px 4px 4px;border-radius:999px;border:2px solid transparent}
+.steps li b{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--line);color:var(--ink)}
+.steps li.cur{border-color:var(--sea);color:var(--ink);background:var(--paper)}
+.steps li.cur b{background:var(--sea);color:#fff}
+.steps li.done b{background:var(--ok);color:#fff}
+.steps li:not(.cur) span{display:none}
+.count{font:700 1rem var(--f-display);font-variant-numeric:tabular-nums;color:var(--muted)}
+#trialUI{display:grid;gap:16px}
+.prompt{font:700 1.5rem/1.3 var(--f-display);text-align:center;min-height:2.2rem}
+.prompt .pill{font-size:1.5rem;font-weight:400}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:78px}
+.answers.three,.answers.mark{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ans{font:700 1.5rem/1.1 var(--f-display);min-height:78px;border-radius:18px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px}
+.ans:hover{background:#fff}
+.ans:active{transform:translateY(1px)}
+.ans small{font:400 .85rem var(--f-read);color:var(--muted)}
+.ans .ic svg{width:28px;height:28px}
+.ans.no .ic{color:var(--bad)}
+.ans.yes .ic{color:var(--ok)}
+.ans.mid{font-size:1.1rem;border-style:dashed;flex-direction:column;gap:2px}
+.ans.opt{flex-direction:column;gap:2px}
+.ans.opt .optw{font:400 var(--ofs,1.6rem)/1.2 var(--f-read);letter-spacing:var(--ls,0);white-space:nowrap}
+.ans.right{border-color:var(--ok);background:var(--ok-soft)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ans:disabled{cursor:default}
+.waitnote{grid-column:1/-1;margin:0;text-align:center;color:var(--muted);align-self:center}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:24px;padding:28px;display:grid;gap:14px;justify-items:start}
+.card h2{font:800 2rem/1.1 var(--f-display)}
+.card p{margin:0;max-width:56ch;font-size:1.1rem}
+.card .ex{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;font-size:1.3rem}
+.card .ex span{display:inline-flex;gap:8px;align-items:center}
+.card .ex .ic svg{width:24px;height:24px}
+.card .choice{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card .minor{display:flex;gap:4px 18px;flex-wrap:wrap}
+.card .keyrow{display:flex;gap:2px 14px;flex-wrap:wrap;align-items:center}
+.card .keypick{display:grid;gap:8px;justify-items:start;border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.card .keypick .keyslot{justify-content:flex-start}
+.card .keypick p{font-size:.95rem}
+.bigline{font-size:1.25rem !important}
+.readbox{width:100%;border:2px dashed var(--line);border-radius:16px;padding:18px 20px;display:grid;gap:10px;min-height:150px;align-content:center}
+.readbox .sent{font-size:clamp(1.3rem,3.2vw,1.8rem);line-height:1.6;letter-spacing:var(--ls,0);max-width:none}
+.stepper{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stepper output{min-width:2ch;text-align:center;font:700 1.3rem var(--f-display)}
+
+/* results */
+.sheet{background:var(--paper);border:2px solid var(--ink);border-radius:20px;padding:20px;display:grid;gap:16px}
+.sheet .headline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sheet .headline h2{font:800 1.8rem/1.1 var(--f-display)}
+.tablewrap{overflow-x:auto}
+table.res{width:100%;border-collapse:collapse;font-size:.95rem;min-width:560px}
+table.res th{text-align:left;font:700 .9rem/1.2 var(--f-display);color:var(--muted);padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.res td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.res td.t{white-space:nowrap}
+.trace{display:block;margin-top:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.confirm{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.copybox{display:grid;gap:8px}
+.copybox textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:.85rem}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.55rem 1rem;border-radius:999px;font-size:.95rem;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+
+@media (max-width:860px){
+  .home-grid{grid-template-columns:minmax(0,1fr)}
+  .stagecol{position:static}
+}
+@media (max-width:520px){
+  .brand h1{font-size:2rem}
+  .ugroup{grid-template-columns:minmax(0,1fr)}
+  .glabel{padding-top:0}
+  .answers.three,.answers.mark{grid-template-columns:minmax(0,1fr)}
+  .card{padding:20px}
+  .ans{font-size:1.3rem}
+  .steps li{padding:2px}
+  .steps li.cur span{display:none}
+}
+@media (prefers-reduced-motion:reduce){ #toast{transition:none} .ans:active{transform:none} }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== HOME ===== -->
+  <main id="v-home" class="view">
+    <header class="top">
+      <div class="brand">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5c.9 6 4.6 9.7 10.5 10.5-5.9.8-9.6 4.5-10.5 10.5-.9-6-4.6-9.7-10.5-10.5C7.4 11.2 11.1 7.5 12 1.5Z"/></svg>
+        <h1>Rask vienetą</h1>
+      </div>
+      <button class="link" type="button" id="btnHist">Rezultatai</button>
+    </header>
+    <p class="lead">Skiemuo ar žodžio dalis blyksteli trumpiau, nei spėjama perskaityti paraidžiui. Vaikas mokosi pagauti vienetą iš karto: iš pradžių atskirai, paskui žodyje ir sakinyje.</p>
+
+    <div class="home-grid">
+      <section class="stagecol" aria-label="Langas">
+        <div class="win" id="heroWin">
+          <span class="c tl" aria-hidden="true"></span><span class="c tr" aria-hidden="true"></span><span class="c bl" aria-hidden="true"></span><span class="c br" aria-hidden="true"></span>
+          <span class="layer fix"></span><span class="layer stim on"></span><span class="layer mask" aria-hidden="true"></span><span class="layer fb"></span>
+        </div>
+        <div class="under">
+          <button class="btn" type="button" id="btnDemo">Blykstelėti</button>
+          <p class="note" id="demoNote"></p>
+        </div>
+        <button class="btn primary big" type="button" id="btnStart">Pradėti</button>
+        <button class="btn mid" type="button" id="btnResume" hidden></button>
+        <p class="msg" id="startMsg" hidden></p>
+      </section>
+
+      <section class="setup" aria-label="Paruošimas">
+        <div class="block">
+          <h2>Vienetas</h2>
+          <div id="unitGroups" class="block"></div>
+          <div class="legend">
+            <span style="--tc:var(--prefix)">priešdėlis</span>
+            <span style="--tc:var(--root)">skiemuo, samplaika</span>
+            <span style="--tc:var(--ending)">priesaga, galūnė</span>
+          </div>
+          <div class="unitinfo" id="unitInfo"></div>
+          <div class="panel" id="customPanel" hidden>
+            <label for="cu">Vienetas, 2–6 raidės
+              <input type="text" id="cu" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </label>
+            <label for="cpos">Žodžiai su šiuo vienetu, bent 6 (per kablelį ar iš naujos eilutės)
+              <textarea id="cpos" spellcheck="false"></textarea>
+            </label>
+            <label for="cneg">Panašūs žodžiai be šio vieneto (nebūtina, programa parinks pati)
+              <textarea id="cneg" spellcheck="false"></textarea>
+            </label>
+            <label for="csent">Sakiniai, po vieną eilutėje (nebūtina)
+              <textarea id="csent" spellcheck="false"></textarea>
+            </label>
+            <p class="msg" id="cmsg" hidden></p>
+            <div class="actions">
+              <button class="btn" type="button" id="btnSaveCustom">Išsaugoti vienetą</button>
+              <button class="link" type="button" id="btnCancelCustom">Atšaukti</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Etapai</h2>
+          <div id="stageChips" class="chips"></div>
+          <p class="note">Nebūtina eiti visų etapų iš karto. Po kiekvieno etapo galima baigti, o kitą kartą tęsti nuo tos vietos.</p>
+        </div>
+
+        <div class="block">
+          <h2>Nustatymai</h2>
+          <div class="form">
+            <label class="row" for="pl">Pirmas rodymas <output id="plout" class="num" for="pl">250 ms raidei</output></label>
+            <input type="range" id="pl" min="80" max="500" step="10" value="250">
+            <label class="row" for="wl">Žodžių ilgis
+              <select id="wl"><option value="0">trumpesni</option><option value="1">vidutiniai</option><option value="2">visi žodžiai</option></select></label>
+            <label class="row" for="spacing">Tarpai tarp raidžių
+              <select id="spacing"><option value="0">įprasti</option><option value="1">platesni</option><option value="2">platūs</option></select></label>
+            <label class="row" for="upper">Raidės
+              <select id="upper"><option value="0">mažosios</option><option value="1">DIDŽIOSIOS</option></select></label>
+            <label class="row" for="len">Ciklo ilgis
+              <select id="len"><option value="12">trumpas (12 bandymų)</option><option value="16">įprastas (16)</option><option value="24">ilgas (24)</option></select></label>
+            <label class="check" for="mask"><input type="checkbox" id="mask" checked> Kaukė po rodymo</label>
+            <div class="row"><span>Atsakymų klavišai</span><span class="keyslot"></span></div>
+            <p class="note">Paspauskite mygtuką, o tada klavišą, kuriuo vaikas atsakinės. Tarpas, „Enter“ ir „Esc“ palikti programai. Klavišus galima pakeisti ir prieš pat etapą.</p>
+            <p class="msg keymsg" hidden></p>
+            <label class="row" for="code">Vaiko kodas
+              <input type="text" id="code" maxlength="12" placeholder="pvz., V07" autocomplete="off"></label>
+            <p class="note">Su kodu programa prisimena pasiektą laiką ir kitą kartą pradeda arti jo. Vardo ir pavardės nerašykite, užtenka sutartinio kodo.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <details class="how">
+      <summary>Kaip tai veikia</summary>
+      <ul>
+        <li>Vienetas rodomas trumpai, todėl paraidžiui jo perskaityti nespėjama. Trikdžiai sudaryti iš tų pačių raidžių kita tvarka („par“, „rap“) arba skiriasi viena raide („pro“), tad pažinti vieną raidę nepakanka.</li>
+        <li>Rodymo laikas skaičiuojamas raidei: ilgesnis žodis rodomas ilgiau. Jei nustatyta 250 ms raidei, „pra“ rodoma 750 ms, o aštuonių raidžių žodis 2 sekundes.</li>
+        <li>Nustatymas „Žodžių ilgis“ riboja 2–4 etapų žodžius. Ribos priklauso nuo pasirinkto vieneto ilgio, nes žodis negali būti trumpesnis už vienetą. Jei tokio ilgio žodžių pritrūksta, pridedami trumpiausi iš likusių.</li>
+        <li>Laikas prisitaiko. Kol vaikas neklysta, kiekvienas teisingas atsakymas laiką sutrumpina ketvirtadaliu. Po pirmos klaidos laikas trumpėja po dviejų teisingų atsakymų iš eilės ir ilgėja po kiekvienos klaidos. Taip vaikas dirba ties savo riba: maždaug trys teisingi atsakymai iš keturių.</li>
+        <li>Etapai: vienetas atskirai; ar vienetas yra žodyje; kurį žodį matė (vienas variantas skiriasi galūne, kitas vieneto raidėmis); žodį pasako balsu, o suaugęs pažymi; sakiniai su tais žodžiais skaitomi balsu ir matuojamas laikas.</li>
+        <li>Ciklą galima baigti bet kada: mygtuku „Baigti“ arba po etapo pasirinkus „Baigti šiam kartui“. Atlikti etapai išsaugomi, o kitą kartą galima tęsti nuo kito etapo.</li>
+        <li>Rezultatuose rodymo laikas raidei pateikiamas nuo pirmo bandymo iki paskutinių bandymų vidurkio. Šį vidurkį verta lyginti tarp užsiėmimų: kuo jis trumpesnis, tuo lengviau vaikas pagauna vienetą vienu žvilgsniu.</li>
+        <li>Kaukė yra ženklų eilutė, kuri iškart po rodymo uždengia vaizdą, kad akyse neliktų jo pėdsako.</li>
+        <li>Rezultatai saugomi tik šioje naršyklėje. Juos galima nukopijuoti į skaičiuoklę.</li>
+        <li>Tai bandomoji versija. Įprastame 60 Hz ekrane rodymo laikas keičiasi maždaug 17 ms žingsniais.</li>
+      </ul>
+    </details>
+  </main>
+
+  <!-- ===== RUN ===== -->
+  <main id="v-run" class="view" hidden>
+    <div class="runbar">
+      <ol class="steps" id="steps"></ol>
+      <span class="count" id="count"></span>
+      <button class="btn small" type="button" id="btnExit">Baigti</button>
+    </div>
+    <div id="trialUI" hidden>
+      <div class="prompt" id="prompt"></div>
+      <div class="win big" id="win">
+        <span class="c tl" aria-hidden="true"></span><span class="c tr" aria-hidden="true"></span><span class="c bl" aria-hidden="true"></span><span class="c br" aria-hidden="true"></span>
+        <span class="layer fix"></span><span class="layer stim"></span><span class="layer mask" aria-hidden="true"></span><span class="layer fb"></span>
+      </div>
+      <div class="answers" id="answers"></div>
+    </div>
+    <div class="card" id="card" hidden></div>
+  </main>
+
+  <!-- ===== DONE ===== -->
+  <main id="v-done" class="view" hidden>
+    <div class="sheet" id="doneSheet"></div>
+  </main>
+
+  <!-- ===== HISTORY ===== -->
+  <main id="v-hist" class="view" hidden>
+    <header class="top">
+      <div class="brand"><h1>Rezultatai</h1></div>
+      <button class="link" type="button" id="btnHistBack">Grįžti</button>
+    </header>
+    <div class="sheet" id="histSheet"></div>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/*DATA*/
+const UNITS = [
+ {u:"ap",type:"prefix",
+  pos:"apėjo apsuko aprišo apkabino aplankė apsirengė lapas sapnas lapė šlapias vapsva neaplankė apačia apie aplink apelsinas apvalus apžiūrėjo apsidairė aptiko aplanko apšvietė apavas apykaklė kapsto tapo slapta lapai lapelis lapkritis sapnavo šlapia trapus kvapas papūga kapitonas tapyba apdovanojo aprašė aprengė",
+  neg:"pabėgo pasaka pavasaris parašė lipa kopa labas kepa ropė tupi upė pats pati padarė padėjo patiko padeda pasakė pagalba parkas paštas pamatė pastaba pastatė pamoka paėmė pradėjo vadovas pradžia vadovė rado prarado atrado operacija drabužių surado",
+  forms:"apėjo/apėjau apsuko/apsuka aprišo/apriša aplankė/aplanko lapas/lapai sapnas/sapnai lapė/lapės vapsva/vapsvos kvapas/kvapai lapai/lapų slapta/slaptos aptiko/aptikome tapyba/tapybos apačia/apačios kapitonas/kapitonai aprašė/aprašiau aplanko/aplankau apvalus/apvalų šlapia/šlapią šlapias/šlapių lapkritis/lapkričio papūga/papūgos kapsto/kapstau sapnavo/sapnavau",
+  sent:["Lapė apėjo šlapią pievą.","Sesė apsirengė ir aplankė draugę.","Vapsva apsuko ratą aplink lapą."]},
+ {u:"iš",type:"prefix",
+  pos:"išėjo išbėgo išnešė iškrito išmoko išaugo miškas riša kiškis vaišės aiškus neišėjo išvyka išdykęs išradėjas išeina išlipo iššoko išgirdo išvirė iškepė išplovė išgėrė išdžiūvo išsigando išskrido išaušo išbandė miške laiškas raištis aiškiai vaikiškas draugiškas lietuviškas paaiškino maišas maišo aišku išsirinko",
+  neg:"šilas šiandien šitas širdis šiltas ašis visas viskas vyšnia ryšys nešė rašo šiose šiuose mašina nešioja pušis pranešimas krepšinis piešia nuoširdus kiaušinis šilkinis nešimas šildymas triušis didelis akis kelis mintis brolis žaisti modelis sritis maistas mokytis",
+  forms:"išėjo/išėjau išbėgo/išbėga išnešė/išneša iškrito/iškris miškas/miškai kiškis/kiškiai riša/rišo išmoko/išmoksta aiškiai/aiškių išaugo/išaugau miške/miško išeina/išeiname laiškas/laišką išgirdo/išgirdome aiškus/aiškų išbandė/išbandėme maišo/maišau maišas/maišai paaiškino/paaiškinau išvyka/išvykos vaikiškas/vaikiško išlipo/išlipome išsirinko/išsirinkome išplovė/išploviau",
+  sent:["Kiškis išbėgo iš miško.","Vaikas išmoko rišti batų raištelius.","Iš krepšio iškrito vyšnia."]},
+ {u:"už",type:"prefix",
+  pos:"užėjo užbėgo užrašė užmigo uždarė užaugo užsuko užmiršo užuolaida neuždarė dužo kužda užduotis užrašas užraktas užtvanka užkandis užklotas užsakė užlipo užšoko užsidegė užgeso užkando užtenka sužinojo drabužis drabužiai gegužė laužas daužo kuždėjo sužibo sužaidė sužydo užsimerkė užmigdė užkūrė užpylė uždegė užkopė",
+  neg:"žuvis žuvėdra ąžuolas muzika tuzinas pauzė lūžo ūžia kruša gražu rožė ežys gražus gražuolė liežuvis gražumas gražuolis daržuose aušra grožis muziejus pušis muzikinis rožinis ožiukas ožka kiaušinis skruzdė sušvito sušalo sušlapo išaušo triušis pačiūžos drožtukas nušvito",
+  forms:"užėjo/užėjau užrašė/užrašo užmigo/užmiega uždarė/uždaro užaugo/užauga užbėgo/užbėga kužda/kuždėjo užuolaida/užuolaidos užtenka/užteko užduotis/užduotį sužaidė/sužaidėme užrašas/užrašą sužinojo/sužinojau užsakė/užsakiau drabužiai/drabužiams gegužė/gegužę laužas/laužą drabužis/drabužį užsidegė/užsidegs užgeso/užges užšoko/užšokau užkando/užkandome kuždėjo/kuždėjau sužibo/sužibs",
+  sent:["Katė užmigo už užuolaidos.","Mama uždarė langą ir užrašė raštelį.","Brolis užbėgo laiptais ir uždarė duris."]},
+ {u:"nu",type:"prefix",
+  pos:"nuėjo nubėgo nunešė nukrito nupiešė nusijuokė minutė nenuėjo einu gyvenu nuotrauka numeris nuotykis nuostabus nuoširdus nulis nupirko nušoko nulipo nuskrido nuplovė nutūpė nuvažiavo nuvalė nutilo nurimo nustebo nudžiugo nusprendė nugara mėnulis mėnuo sūnus skanus malonus senukas žinutė minutėlė nusiprausė nupynė",
+  neg:"sunkus bunda siunčia tunelis skundas anūkas muilas ruduo nori namas neša mums jaunas nesunku ramunė šuniukas griauna plunksna sprunka šunelis plauna klounas iškrauna pakrauna sukrauna krauna muzika muziejus namuose žino nenori nežino akmuo nosis ramus pavadino",
+  forms:"nuėjo/nuėjau nubėgo/nubėga nunešė/nuneša nukrito/nukris nupiešė/nupiešia minutė/minutės numeris/numeriai nuotrauka/nuotraukos sūnus/sūnūs malonus/malonūs gyvenu/gyvena mėnuo/mėnesio nugara/nugaros nupirko/nupirkau skanus/skanų mėnulis/mėnulį nusprendė/nusprendėme žinutė/žinutės nuostabus/nuostabų nulis/nulio nuotykis/nuotykį nuvažiavo/nuvažiavome nuoširdus/nuoširdūs nutilo/nutilome",
+  sent:["Vaikas nubėgo prie upės ir nupiešė tiltą.","Po minutės obuolys nukrito nuo šakos.","Aš einu namo ir nunešu mamai gėlių."]},
+ {u:"at",type:"prefix",
+  pos:"atėjo atbėgo atnešė atidarė atsakė atrado atvyko atskrido atsikėlė atsisėdo atsiminė atostogos atvirukas atsakymas atmintis atsargiai ateitis atgal atspėjo atrakino atidavė atvažiavo atplaukė atsibudo katė katinas batas batai ratas ratai platus mato matė pats pati patiko data vata teatras gatvė matematika klimatas šachmatai",
+  neg:"tapo takas vieta miestas trūksta plotas staiga maistas kraštas tapyba sportas rytas aukštas paštas kalba negali pradėjo neturi vadovas netoli pradžia padarė padėjo vietose valgyti padeda baltas tekstas greitas vartai pastaba protas planeta kartas miestai tiltas",
+  forms:"atėjo/atėjau atvyko/atvykome patiko/patikau teatras/teatro gatvė/gatvėje batai/batas ratas/ratų ateitis/ateities atsakė/atsakiau atrado/atradome atnešė/atnešėme ratai/ratus platus/plataus atidavė/atidaviau atidarė/atidariau katinas/katino atmintis/atminties atsakymas/atsakymą atsargiai/atsargių klimatas/klimatą atostogos/atostogų atvažiavo/atvažiavome atplaukė/atplaukėme atspėjo/atspėjome",
+  sent:["Katė atbėgo ir atsisėdo ant kilimo.","Per atostogas atvyko teta.","Tėtis atrakino duris ir atidarė langą."]},
+ {u:"pa",type:"prefix",
+  pos:"pabėgo pasaka pavasaris parašė padėjo paėmė pamatė pasakė paklausė padarė palaukė pavargo pabudo pagalba pamoka paukštis pajūris pasaulis patalas pagalvė pavyzdys paveikslas palapinė paltas parkas paštas lipa kopa kepa lupa lempa pupa spalva spalis sparnas spaudė trumpas kampas papūga pantera pavadino",
+  neg:"apie aplink aplankė tapo aptiko aprašymas aprašė slapta aplanko sapne tapyba apvalus lapė sapnas darbas pora davė data dantis penki baltas batai pergalė pernai perdavė dangus kapitonas šlapia šlapias apdovanojo lapkritis aprišo aprengė apklausa apšviesti apskrido",
+  forms:"padarė/padariau padėjo/padėjome pasakė/pasakiau spalva/spalvą pagalba/pagalbos parkas/parkų parašė/parašiau paštas/paštą pabėgo/pabėgau pamatė/pamatėme trumpas/trumpą pamoka/pamokos paėmė/paėmiau pasaulis/pasaulį pasaka/pasakoje kampas/kampo pavyzdys/pavyzdžiai paukštis/paukštį pavadino/pavadinau paklausė/paklausiau pavasaris/pavasarį spalis/spalį lempa/lempos sparnas/sparno",
+  sent:["Pavasarį paukščiai parskrenda namo.","Mama padėjo pagalvę ant lovos.","Vaikas pamatė spalvotą lempą."]},
+ {u:"su",type:"prefix",
+  pos:"surado sutiko suprato sugavo suvalgė sudėjo sušuko sušalo sušlapo sustojo sugrįžo sukūrė supyko susitiko susirinko sudužo sulūžo suskambo sutemo suaugęs sumuštinis suknelė suolas sultys sunkus sukasi pasuko apsuko užsuko nesuprato sesuo esu balsu tamsu šviesu sukosi sudėtingas suskaičiavo sugalvojo",
+  neg:"sūnus kartus namus gražus plaukus stiprus draugus malonus klausia karalius lietus muziejus brangus dangus šuo sodas sūris šviesos sodai visose šypsosi šviesoje šuniukas sodelis šukos sūpynės klausė ramus švarus skanus druska švelnus miškus ausis platus laukus",
+  forms:"sukūrė/sukūrėme sesuo/sesers sutiko/sutikau suprato/supratome sugrįžo/sugrįžau sunkus/sunkų suknelė/suknelę sukasi/sukosi susitiko/susitikome sustojo/sustojau sultys/sulčių surado/suradome pasuko/pasukau suaugęs/suaugusi susirinko/susirinkome sudužo/suduš sugalvojo/sugalvojau sukosi/sukomės nesuprato/nesupratau sušalo/sušalome sušlapo/sušlapau sutemo/sutems užsuko/užsukau suvalgė/suvalgiau",
+  sent:["Sesuo suvalgė sumuštinį.","Autobusas sustojo, ir vaikai susitiko su draugais.","Lauke sutemo ir pasidarė tamsu."]},
+ {u:"ne",type:"prefix",
+  pos:"neša nešė nešioja nemoka nenori nežino negali neturi nebijo nemato nerado neatėjo nematomas nedidelis nesunku netoli neseniai nekantrus neklaužada nendrė nerija mėnesis sienelė suknelė tunelis panelė planeta moneta magnetas internetas kabinetas pranešė atnešė nunešė energija mane šone sapne balkone telefone nepaprastas",
+  neg:"vienas diena centras kasdien bendras ženklas šventė senas užtenka ženklai siena penki bendrai gyvenu namuose namus naujas medis naktis medžiai medinis eina dovana planas mašina jaunas renka lengvas lenta pienas nusprendė sprendimą rengtis skrenda bendrauti sprendimas",
+  forms:"negali/negaliu neturi/neturime nenori/nenoriu nežino/nežinome pranešė/pranešiau suknelė/suknelės planeta/planetos atnešė/atnešiau nemoka/nemoku nemato/nematome energija/energijos sapne/sapno nebijo/nebijau tunelis/tunelį nerado/neradau nedidelis/nedidelių panelė/panelės nešioja/nešioju telefone/telefono moneta/monetą kabinetas/kabinetai neatėjo/neatėjome nerija/nerijoje magnetas/magnetų",
+  sent:["Senelė neša pilną krepšį.","Mėnesį nelijo, todėl žolė nežaliavo.","Mergaitė nenori senos suknelės."]},
+ {u:"ka",type:"syll",
+  pos:"kaimas kalnas kamuolys katė katinas karvė kava kasa kardas karalius kaštonas kaimynas kailis kalba kasdien kaukė kamštis kanklės kaktusas kakava vakaras laikas vaikas miškas takas lankas sakalas makaronai pakabino užkando ranka šaka pasaka muzika tvarka moka lieka teka šoka seka",
+  neg:"akis pasakė akmuo naktis šaknis atsakė atsako raketa raktas pakvietė įsakymas paklausė užsakė atsakymas negali kelias knyga kelis atgal ieško atvyko patiko proga draugai pagalba staiga sakydavo takelis naktinis užsakymas drakonas pakrantė pakratė sakymas straksi užraktas",
+  forms:"kalba/kalbos laikas/laiką vaikas/vaiko muzika/muzikos tvarka/tvarkos ranka/rankoje lieka/lieku vakaras/vakarą kaimas/kaimo miškas/miško karalius/karaliaus takas/takai kalnas/kalnų pasaka/pasaką kailis/kailių katinas/katino kardas/kardą kaukė/kaukės kamuolys/kamuolį kaimynas/kaimynų lankas/lankų karvė/karvę makaronai/makaronų kakava/kakavos",
+  sent:["Vakare katinas tupėjo ant tako.","Vaikas laiko kamuolį ir kalba su kaimynu.","Muzika skambėjo visą vakarą."]},
+ {u:"la",type:"syll",
+  pos:"labas lapas lapė laikas langas laivas laukas laužas lazda lašas laimė laimingas laisvas laiškas lagaminas lapkritis laukia laipioja stalas galas balandis kalakutas valanda šlapias klasė planas platus plaukia sakalas angelas vabalas šokoladas mokykla sala stovykla tyla kepykla valgykla kirpykla lakštingala",
+  neg:"kalba negali atgal valgyti spalva pagalba galva privalo malonus galvoja baltas pergalė valgo karalius tapo vieta kelias miestas gražiai pradžia trūksta plotas žodžiai aiškiai staiga maistas kalnas šaltinis valdymas šaltas žalias kalnai praleido balsu galinis saldus",
+  forms:"laikas/laiko laukia/laukiu mokykla/mokyklą planas/planą laivas/laivų klasė/klasę laisvas/laisvai laimė/laimę galas/galą valanda/valandos laiškas/laiškai labas/labo stalas/stalo laukas/lauko langas/langai platus/plataus angelas/angelai stovykla/stovykloje lapas/lapų plaukia/plaukiame laimingas/laimingų lazda/lazdą šlapias/šlapią laužas/laužai",
+  sent:["Laivas plaukia aplink salą.","Klasėje ant stalo guli lapas.","Mokykla laukia vaikų po vasaros."]},
+ {u:"ra",type:"syll",
+  pos:"ratas ranka raktas rašo rado ragas raganosis ragana raudonas ramus rasa ramunė raitelis rašiklis raidė raketa vakaras geras vyras karalius žirafa kraštas draugas brangus graži prašo strazdas karamelė garažas tigras zebras bebras ežeras vasara aušra kamera pora audra sidabras teatras metras centras",
+  neg:"darbas kartus padarė tvarka parkas vartai garsas kartas karšta arbata karštas kambarys švarus atidarė vienas laikas diena namuose eina namus laukia mokykla klasės naujas brolis proga uždarė pritarė kardas švarkas atsargiai vakaruose tarpas parduoda varpas pavasaris",
+  forms:"centras/centro vyras/vyrai geras/gerą graži/gražiu ranka/ranką teatras/teatrų kraštas/krašto draugas/draugai prašo/prašome kamera/kameros vakaras/vakarą ratas/ratą aušra/aušros vasara/vasarą ežeras/ežerą karalius/karalių brangus/brangų ramus/ramaus audra/audros raktas/rakto raudonas/raudonai ragana/raganą ragas/ragų ramunė/ramunėje",
+  sent:["Vasarą prie ežero radau raktą.","Žirafa ir zebras gyvena Afrikoje.","Mano draugas rašo raides."]},
+ {u:"ti",type:"ending",
+  pos:"eiti būti bėgti nešti rašyti skaityti žaisti miegoti valgyti gerti šokti dainuoti piešti plaukti skristi mokytis juoktis praustis rengtis tigras tikras tiltas tinklas tinginys tiesa tiesus tirpsta katinas patiko mintis dantis antis naktis paukštis pirtis kumštis kamštis grietinė matematika atidarė stiklas stirna stiprus",
+  neg:"eis būk bėgs neštų rašys skaityk žaistų miegos valgytų gerk kitose kituose greitas iškrito nukrito skaito pritarė kapitonas bitė pasitraukė įsitraukė raitelis granitas pritraukė negali netoli myli kelias diena girdi didelis dirba aplink kelis brolis kasdien",
+  forms:"tiesa/tiesą tikras/tikrą mintis/minties žaisti/žaisk patiko/patikau valgyti/valgytų mokytis/mokysis stiprus/stiprų gerti/gers rašyti/rašyk dantis/dantį tinklas/tinklų miegoti/miegos naktis/nakties bėgti/bėgs tiltas/tilto šokti/šoks plaukti/plauks skaityti/skaitys paukštis/paukščio atidarė/atidariau skristi/skrisk katinas/katiną nešti/neštų",
+  sent:["Katinas mėgsta miegoti ant palangės.","Naktį paukštis nustojo čiulbėti.","Vaikai nori žaisti ir piešti."]},
+ {u:"pra",type:"prefix",
+  pos:"pradžia pranešė praėjo pravėrė praleido prašo supranta paprastas nepraėjo paprašė pradėjo pramogos prausiasi pralenkė prarado prabudo prabėgo praskrido prašė prašymas pratimas pratybos prakaitas pramoga prasidėjo pradžiugo pradingo prakalbo suprato paprastai sprandas nuprausė apsiprato įprato įprastas priprato pravažiavo pranešimas",
+  neg:"parašė sparnas varpas tarpas prosenelis prekė plaukia brangus pirmas kraštas aprengė parkas parduoda parduotuvė parkuose sparta pardavėjas krapštė krapai paršas krapšto aprišo pardavimas trapus paršiukas parskrido drauge draugų proga prekyba planas plaukai prekės protas planeta programa",
+  forms:"pradžia/pradžios pranešė/praneša praėjo/praeina pravėrė/praveria praleido/praleidžia prašo/prašė supranta/suprato pradėjo/pradeda suprato/supratau prarado/praradome paprašė/paprašiau prašė/prašėme paprastai/paprastas prasidėjo/prasidės prabėgo/prabėgau paprastas/paprastai prašymas/prašymo įprastas/įprasto pratybos/pratybų pramoga/pramogą pramogos/pramogoms prabudo/prabudome įprato/įpratau prakalbo/prakalbome",
+  sent:["Pamoka prasidėjo, ir mokytoja pranešė naujieną.","Vaikas pravėrė duris ir paprašė vandens.","Praėjo valanda, kol jis suprato užduotį."]},
+ {u:"per",type:"prefix",
+  pos:"perėjo perbėgo pernešė perskaitė perlipo pernai persikas peršoko peršalo neperėjo operacija temperatūra perrašė perdavė perplaukė perskrido pervažiavo perkūnas perlas pertrauka persirengė perspėjo perpjovė perkėlė pergalė perukas peronas personažas neperšoko išperėjo perėjimas perėja peri perdažė perkando perpylė",
+  neg:"prekė prekyba paršas pirštas purvas berniukas derlius ropė penki pelė kepurė sportas prekės nusprendė krepšys sprendimą sprendimas sprendžia krepšinis sprendė presas nusprendžia aprengė nepriėjo nepraėjo krepšelis parkas parašė parduoda pelėda parduotuvė parkuose sparta pardavėjas upelis sparnas",
+  forms:"perėjo/pereina perbėgo/perbėga pernešė/perneša perskaitė/perskaito perlipo/perlipa persikas/persikai peršoko/peršoka peršalo/peršąla perdavė/perdavėme perkėlė/perkėliau operacija/operaciją perlas/perlai pertrauka/pertraukos perėjimas/perėjimą perspėjo/perspėjau perkūnas/perkūno perėja/perėją perukas/peruką peronas/peronų perdažė/perdažiau perpylė/perpylėme neperėjo/neperėjome perpjovė/perpjovėme išperėjo/išperės",
+  sent:["Berniukas perskaitė knygą per vieną dieną.","Kiškis peršoko griovį ir perbėgo kelią.","Pernai vasarą valgėme persikus."]},
+ {u:"pri",type:"prefix",
+  pos:"priėjo pribėgo prinešė prisėdo priskynė pririšo priminė pripylė pridėjo priėmė prisiminė prižiūri priklauso pritarė priprato prilipo prikėlė pripūtė privalo princas princesė prizas prie prieš priekis priemonė prietaisas kaprizas paprika nepriėjo pripiešė prirašė pridengė prisipylė prisirišo pritūpė priartėjo privažiavo priplaukė prisiglaudė",
+  neg:"pirmas stiprus nupirko pirtis tirpsta pirštas spiria pirštinės pirštelis kirpykla kirpimas pirkimas apsiprato nusiprausė aplink briedis drimba sidabrinis pliažas pradėjo pradžia sritis proga prekyba prašo pranešė praėjo prekės prarado protas prašė programa neturi sriuba praleido nenori",
+  forms:"priėmė/priėmiau privalo/privalau princas/princui priemonė/priemonę pritarė/pritarėme prizas/prizai priėjo/priėjau priklauso/priklausome princesė/princesės priminė/priminiau prižiūri/prižiūrime pridėjo/pridėjau pribėgo/pribėgau prinešė/prinešiau prisėdo/prisėdau pririšo/pririšome pripylė/pripylėme pripūtė/pripūčiau prirašė/prirašėme pritūpė/pritūpiau prisiminė/prisiminiau priartėjo/priartėjome priekis/priekį priskynė/priskyniau",
+  sent:["Šuo pribėgo prie tvoros.","Princesė prisiminė seną pasaką.","Mama pripylė arbatos ir pridėjo medaus."]},
+ {u:"str",type:"cluster",
+  pos:"straipsnis strėlė strazdas strutis strigo įstrigo stropus pastraipa astronautas ministras orkestras strypas straublys striukė strazdanos struktūra stryktelėjo ekstra registras astronomas meistras austrė monstras pleistras užstrigo orkestrai stručiai straksi stropiai strėlytė pastraipos įstringa stresas astras strėlės strazdai",
+  neg:"aštrus ištraukė stirna storas startas stalas sportas skraido sprendė sritis centras teatras ištraukti miestas stovi žaisti trūksta staiga maistas stiprus statyba tekstas spręsti stotis pastaba miestai pastatė stebi vasara vaistai stogas skrydis atrado elektra pastatas pristatė",
+  forms:"strėlė/strėlės strazdas/strazdai strutis/stručiai strigo/stringa straipsnis/straipsniai pastraipa/pastraipos orkestras/orkestrai astronautas/astronautai meistras/meistro struktūra/struktūros įstrigo/įstrigau stresas/stresą strėlės/strėlė striukė/striukės austrė/austrės straksi/straksime astras/astrą registras/registrų įstringa/įstringu strazdai/strazdas straublys/straublio pleistras/pleistrą stropiai/stropių užstrigo/užstrigome",
+  sent:["Strazdas įstrigo tarp šakų.","Astronautas perskaitė straipsnį apie strutį.","Orkestras stropiai repetavo visą savaitę."]},
+ {u:"skr",type:"cluster",
+  pos:"skrido skrenda skristi skraido skrydis skruzdė skruzdėlė skrybėlė skrynia skruostas skrandis skrebutis skrudina skriejo skritulys skriestuvas skrajutė paskrido nuskrido atskrido išskrido parskrido perskrido praskrido užskrido įskrido apskrido suskrido nuskrenda išskrenda atskrenda apskritas apskritimas paskraidė skraidė skraidyklė skrendu neskrido",
+  neg:"perskaitė iškrito iškratė iškrauna tikras spręsti vasara skanus druska skaityti nukrito skaito sūris surado cukrus meistras ekrane ministras ekranas nusprendė sprendimą atsargiai struktūra laikrodis išspręsti nuspręsti pavasaris paskutinis strazdas susirinko įstrigo orkestras straipsnis sprendimas stresas sprendžia",
+  forms:"skrydis/skrydžio skristi/skrisk skraido/skraidau skrenda/skrendame skrido/skridau skraidė/skraidžiau skrandis/skrandžio skruzdė/skruzdės įskrido/įskridau skrudina/skrudiname skrajutė/skrajutę paskrido/paskridome užskrido/užskridau apskrido/apskridome suskrido/suskris neskrido/neskridome išskrido/išskridau atskrido/atskridome skrybėlė/skrybėlės skrynia/skrynią skruostas/skruostų skrebutis/skrebučio skritulys/skrituliai parskrido/parskridome",
+  sent:["Skruzdėlė nešė grūdą į skruzdėlyną.","Rudenį paukščiai išskrenda, o pavasarį parskrenda.","Lėktuvas skrido virš debesų."]},
+ {u:"spr",type:"cluster",
+  pos:"sprendė sprendžia spręsti sprendimas sprendimai sprendimą sprendžiu spręsk išsprendė išspręsti išsprendžia nusprendė nuspręsti nusprendžia apsisprendė sprogo sprogsta susprogo išsprogo sprogti spragtukas spragėsiai spragsi spragsėjo sprandas sprando spruko sprunka paspruko išspruko sprukti sprindis sprintas išsprūdo įspraudė spraga",
+  neg:"tirpsta perspėjo spalva stiprus sportas suprato paprašė vasara skrydis supranta sūris skristi surado meistras skraido paprastai ministras aprašymas paprastas aprašė atsargiai struktūra spinta skrenda spyna įprastas kuprinė pavasaris strazdas susirinko įstrigo orkestras straipsnis sparta spalis stresas",
+  forms:"spręsti/spręstų nusprendė/nusprendėme išspręsti/išspręstų nuspręsti/nuspręstų sprendžia/sprendžiame sprendė/sprendžiau sprogo/sprogau spragsi/spragsės spruko/sprukau sprunka/sprunkame sprogsta/sprogstu susprogo/susprogs išsprogo/išsprogs sprandas/sprandą išspruko/išsprukau sprindis/sprindžių sprintas/sprinto įspraudė/įspraudžiau spragsėjo/spragsėti išsprendė/išsprendžiau sprukti/spruktų sprogti/sprogs paspruko/pasprukau spraga/spragą",
+  sent:["Mokinys sprendė uždavinį.","Balionas sprogo labai garsiai.","Vaikai nusprendė valgyti spragėsius."]},
+ {u:"kra",type:"syll",
+  pos:"kraujas kraštas krabas kramtė krapai sukrauna ekranas pakraštys skraido skrandis kranas krantas kraštai krabai kramto krautuvė krauna krateris krapštė krapšto kratė krato skraidė paskraidė pakrantė iškrauna pakrauna nukratė iškratė pakratė sukramtė pakraipė kraipo skraistė ekrane krantai krakmolas",
+  neg:"karvė karšta arka raktas krosnis kregždė kriaušė kruša graži traukinys akrobatas parkas kartus tvarka vakaras kartas karalius karštas perka vakarai raketa kardas švarkas arklys parkuose drakonas mokykla klasės gražiai ženklas klasė gražūs tinklas ženklai klaida klausia",
+  forms:"kraštas/kraštai krabas/krabai kramtė/kramto krapai/krapų ekranas/ekranai krantas/krantai skraido/skraidė kranas/kranai kraujas/kraujo ekrane/ekranas kraštai/kraštų pakrantė/pakrantę skraidė/skraidėme krantai/krantas skrandis/skrandžio krabai/krabas kramto/kramtau krapštė/krapščiau krapšto/krapštau kratė/kračiau krato/kratau nukratė/nukračiau iškratė/iškratėme pakratė/pakračiau",
+  sent:["Krabas ropojo jūros krantu.","Paukštis skraido virš miško pakraščio.","Sesė kramtė morką ir žiūrėjo į ekraną."]},
+ {u:"tra",type:"syll",
+  pos:"traukinys traukia tramvajus traktorius trasa trapus tradicija trafaretas strazdas straipsnis pastraipa straublys orkestras meistras monstras teatras centras metras litras kilometras termometras ekstra astras atrado atrakino nutraukė ištraukė patraukė užtraukė pertrauka nuotrauka ištrauka elektra matracas vitražas traukė traukti trankus ministras",
+  neg:"kartus sportas suprato vartai ratas kartas ratai pritarė tortas tarpas sparta pratybos tarnas dviratis drauge draugų bendras trečias bendrai katedra drama treneris audra drabužių draugija drabužiai pradėjo trys vyras geras tikras atgal gražiai pradžia pora graži",
+  forms:"centras/centro teatras/teatrą traukia/traukiame atrado/atradome elektra/elektros trasa/trasą meistras/meistrų nuotrauka/nuotrauką patraukė/patraukėme traukti/trauks nutraukė/nutraukėme tradicija/tradicijoje strazdas/strazdo orkestras/orkestrui traukė/traukėme traukinys/traukinių ištraukė/ištraukiau pertrauka/pertrauką ištrauka/ištraukos metras/metro astras/astro trankus/trankaus atrakino/atrakinau matracas/matracų",
+  sent:["Traktorius traukia priekabą.","Per pertrauką vaikai žaidė kieme.","Senelis rodė seną nuotrauką."]},
+ {u:"gra",type:"syll",
+  pos:"graži gražus gražiai gramas gramatika graužia graužikas grakštus granitas grandinė gražuolė grafas programa fotografas fotografija geografija kilogramas diagrama sugraužė nugraužė pragraužė apgraužė išgražėjo pagražino tigras agrastas pagrandukas gražūs gražiausia gražesnis graužė grandis grafikas telegrama paragrafas gražuolis pagražėjo gražumas",
+  neg:"garsas pergalė nugara pyragas atsargiai ragana ragas garažas pagrindinis pavargo spragsi ragelis spragsėjo spragėsiai tikras kraštas greitas kraujas grožis groja skraido ekrane ekranas kraštai krantas pakrantė pradėjo centras vyras geras pradžia drauge grįžo draugų pora bendras",
+  forms:"gražiai/gražių graži/gražiu gražus/gražaus programa/programos grafas/grafo grafikas/grafikai gražuolė/gražuolės tigras/tigrai grandinė/grandinėje grandis/grandį granitas/granito graužė/graužiau graužia/graužiu grakštus/grakštų sugraužė/sugraužėme nugraužė/nugraužiau apgraužė/apgraužėme agrastas/agrastų gražumas/gražumo gražesnis/gražesnių pragraužė/pragraužėme išgražėjo/išgražėjome pagražino/pagražinau pagražėjo/pagražėjome",
+  sent:["Graži gėlė auga prie tvoros.","Pelė graužia sūrį.","Tigras yra gražus žvėris."]},
+ {u:"sta",type:"syll",
+  pos:"stalas stalčius statė stato statyba statinė stabdo stabdys stadionas startas stambus staiga staigmena pastatė pastatas sustatė pristatė kopūstas tostas tekstas miestas maistas vaistai sostas testas pasta tirpsta dygsta linksta pyksta klysta bręsta gimnastas estafetė pistacija stalai staltiesė stalelis statula pastaba",
+  neg:"pats plotas kraštas sportas rytas aukštas paštas baltas greitas protas ratas kartas tiltas atsakė stovi stotis stebi karšta stogas slapta sustojo storas stovykla žaislas kraštai atostogos vieta žaisti spalva stiprus data laisvas spręsti vartai batai planeta",
+  forms:"miestas/miesto maistas/maistą statyba/statyboje tekstas/tekstą pastaba/pastabos pastatė/pastačiau vaistai/vaistų stalas/stalą pastatas/pastatai pristatė/pristačiau testas/testo stato/statau stambus/stambūs statė/stačiau tirpsta/tirpstu klysta/klystu statula/statulos pyksta/pykstu staigmena/staigmeną stabdo/stabdome stadionas/stadionų startas/starto pasta/pastos sustatė/sustačiau",
+  sent:["Ant stalo stovi vaza su gėlėmis.","Mieste statomas naujas pastatas.","Pavasarį sniegas greitai tirpsta."]},
+ {u:"kla",type:"syll",
+  pos:"klasė klausia klauso klausimas klaida klanas klajoja klavišas klaviatūra klarnetas stiklas tinklas ženklas mokykla stovykla kepykla valgykla kirpykla skalbykla čiuožykla apklausa paklausė išklausė neklausė paklausyk reklama deklamavo ciklas irklas tinklai ženklai stiklainis kaklas klasės klausė klausyk klausosi klaidos suklaidino",
+  neg:"kalba vilkas kalnas kalnai pilkas sakalas balkone prakalbo kaladėlė kalakutas blakstiena apykaklė kalbėdavo kalnelis laukia aiškiai traukia raktas juokiasi mokyklose plaukia piktas verkia traukiasi kiaušinis klevas tikras klubas planas plaukai kraštas sala kvapas mielas planeta aplankė",
+  forms:"mokykla/mokyklos klasės/klasė ženklas/ženklą klasė/klasės tinklas/tinklą ženklai/ženklus klaida/klaidą klausia/klausiame ciklas/ciklų klausė/klausiau tinklai/tinklų klaidos/klaidų reklama/reklamos klausimas/klausimą klanas/klaną stovykla/stovyklos stiklas/stiklą paklausė/paklausiau klauso/klausau kaklas/kaklą klausosi/klausausi irklas/irklą apklausa/apklausą klavišas/klavišų",
+  sent:["Klasėje mokytoja klausia vaikų.","Mokykla turi didelę valgyklą.","Vaikas ištaisė klaidą sąsiuvinyje."]},
+ {u:"dra",type:"syll",
+  pos:"draugas draugė draugai draugiškas draugystė drabužis drabužiai drakonas drama dramblys drambliukas draudžia draudimas audra kvadratas cilindras kedras gandras katedra tundra sudraskė bendras bendrai draugo draugui draugų draugės draugams drakonai drambliai gandrai kvadratai drabužių draugauja draugavo dramblio",
+  neg:"pradėjo darbas pradžia padarė rado prarado atrado perdavė atidarė uždarė surado kardas nerado tradicija centras teatras traukia elektra brangus trasa meistras ministras įtraukė nuotrauka patraukė traukti vyras geras tikras gražiai pora graži parašė kraštas prašo suprato",
+  forms:"bendras/bendrą draugai/draugas draugas/draugo bendrai/bendras draugė/draugės katedra/katedrą draugės/draugė drama/dramą audra/audros drabužiai/drabužius draudimas/draudimai draugystė/draugystę draudžia/draudžiu drakonas/drakonų drabužis/drabužį dramblys/dramblio gandrai/gandras gandras/gandro sudraskė/sudraskėme kvadratai/kvadratų kvadratas/kvadratų cilindras/cilindrų drambliai/dramblių draugavo/draugavome",
+  sent:["Draugai zoologijos sode matė dramblį.","Gandras parskrido prieš audrą.","Mama išskalbė visus drabužius."]},
+ {u:"prie",type:"prefix",
+  pos:"prieina priešas prietaisas priemonė priekis prieš prieglauda priešpiečiai prieskonis neprieina priekaba priebalsė priežastis priežiūra priešingas priešais priekinis priedas priemiestis prieplauka priesaga priešdėlis priebalsis prieangis priešpiet prietema priekyje prieiti prietaisai priemonės priekio priešinasi prieskoniai priežodis prieik priešų priedai",
+  neg:"priėjo pirmas piešė prekė prisėdo prinešė riešutas krienas briedis griebė perėjo pietūs peri nepriėjo popierinis priėmė priėmimas priartėjo privalo princas pristatė pritarė prizas priklauso princesė priminė prižiūri pridėjo kuprinė pritraukė pripylė pririšo prirašė pribėgo pritūpė pripūtė",
+  forms:"priešas/priešai prietaisas/prietaisai priemonė/priemonės priekis/priekio prieina/prieini prieglauda/prieglaudos prieskonis/prieskoniai priekaba/priekabos priedas/priedų prieiti/prieis priedai/priedų priemonės/priemonėms priežiūra/priežiūros priekinis/priekinį prietema/prietemoje priesaga/priesagos neprieina/neprieinu priebalsė/priebalsėje priežodis/priežodžiai prieangis/prieangio priežastis/priežastį prietaisai/prietaisų priešingas/priešingą prieskoniai/prieskonius",
+  sent:["Prieš pietus katė prieina prie dubenėlio.","Prie namo stovi automobilis su priekaba.","Šis prietaisas yra gera priemonė orui valyti."]},
+ {u:"drau",type:"syll",
+  pos:"draugas draugė draugai draugo draugui draugų draugės draugams draugiškas draugystė draugauja draugavo draudžia draudimas draudė draugija bendrauja uždraudė uždrausta draugiškai bendrauti draugais drauge draugus draugei draugę drauges draudžiama bendraujame draugių draugužis draudimo draugijos draugystę uždrausti drausmės",
+  neg:"audra surado raudonas rudas parduoda parduotuvė sudraskė įspraudė traukia įtraukė nuotrauka patraukė traukti nutraukė nuotrauką nutraukti ištraukti traukinys patraukti pasitraukė bendras bendrai kraujas drama drabužių drabužiai dramblio drakonas dramblys prausė graužė draskė gandrai graužia gandras sugraužė",
+  forms:"drauge/draugai draugai/draugas draugas/draugo draugus/draugų draugė/draugės draugės/draugėms draugija/draugijos draugijos/draugijų draudimas/draudimo bendrauti/bendrautų draugystė/draugystės draudžia/draudžiame uždrausta/uždraustos uždraudė/uždraudžiau uždrausti/uždraustų bendrauja/bendraujame drausmės/drausmė draudė/draudžiau draugavo/draugavau draudžiama/draudžiamą draugiškas/draugiškų draugiškai/draugiškas bendraujame/bendraujate",
+  sent:["Draugas pakvietė mane į svečius.","Mes su drauge žaidėme kieme.","Mama draudžia bėgioti gatvėje."]},
+ {u:"plau",type:"syll",
+  pos:"plaukia plaukė plaukti plaukai plaukas plaukų plaukikas plaukimas plauna plauti plaučiai plaukioja plaustas plaukus išplaukė atplaukė nuplaukė perplaukė priplaukė išplauti nuplauti suplauti nusiplauti prieplauka ilgaplaukis nuplauna išplauna paplaukė įplaukė užplaukė praplaukė apiplaukė plaukiu plaukiame plauk plaukite",
+  neg:"lapukas stulpas lupa planas planeta aplankė klausia klausė platus priklauso klausimas paklausė aplanko platina platforma klausosi klausyk palaukė prausė apklausa įspraudė nuprausė prieglauda praustis prausiasi neaplankė neklausė nusiprausė neklaužada išklausė plaktukas klausymas paklausyk prisiglaudė lapus stulpai",
+  forms:"plaukai/plaukus plaukus/plaukų plaukti/plauks plaukia/plaukiame plaukė/plaukėme plauti/plauk plaukimas/plaukimai plaukioja/plaukiojame nuplauti/nuplauk atplaukė/atplaukiau išplaukė/išplaukėme įplaukė/įplaukiau plaukiu/plaukia plauna/plauname plaukas/plauko suplauti/suplautų nuplauna/nuplaunu paplaukė/paplaukiau užplaukė/užplaukėme perplaukė/perplaukiau priplaukė/priplaukėme apiplaukė/apiplaukiau plaukikas/plaukikai nuplaukė/nuplaukiau",
+  sent:["Antis plaukia per tvenkinį.","Sesė šukuoja ilgus plaukus.","Prieš valgį reikia nusiplauti rankas."]},
+ {u:"trau",type:"syll",
+  pos:"traukinys traukia traukė traukti traukiniai traukinio nutraukė ištraukė patraukė užtraukė įtraukė sutraukė pritraukė atitraukė pertraukė pertrauka nuotrauka ištrauka pertraukos nuotraukos nuotrauką patrauklus ištraukti nutraukti patraukti užtraukti atsitraukė pasitraukė įsitraukė traukiu trauk traukinukas traukiasi susitraukė ištraukos pertrauką traukdavo",
+  neg:"kartus bendrauti ratukas krautuvė drauge draugų draugija draudimas draugystė draudžia uždrausta uždraudė draudžiama bendrauja draugiškas draugiškai centras teatras kraujas atrado trasa meistras ministras tradicija strazdas orkestras straipsnis atradimas striukė metras trankus prausė astras graužė straksi graužia",
+  forms:"traukia/traukiame įtraukė/įtraukiau nuotrauka/nuotraukoje patraukė/patraukiau traukti/trauks nutraukė/nutraukiau nutraukti/nutrauks traukė/traukiau ištraukti/ištrauktų traukinys/traukinių patraukti/patrauks ištraukė/ištraukiau pertrauka/pertraukos įsitraukė/įsitraukiau ištrauka/ištraukos traukiasi/traukiuosi ištraukos/ištrauka pritraukė/pritraukiau pertraukė/pertraukėme užtraukti/užtrauks sutraukė/sutraukėme traukiu/traukiame užtraukė/užtraukėme atitraukė/atitraukiau",
+  sent:["Traukinys išvažiuoja ryte.","Senelė ištraukė pyragą iš orkaitės.","Po pamokos bus ilga pertrauka."]},
+ {u:"švie",type:"syll",
+  pos:"šviesa šviesus šviesi šviečia švietė šviesti šviesiai šviesos šviesą šviesoje šviestuvas šviesoforas šviežias šviežia šviežios švietimas šviesulys apšvietė nušvietė pašvietė apšvietimas prašviesėjo šviečiantis šviesesnis šviesiausia švieselė pašviesti apšviesti nušviesti šviesu šviesūs šviesų šviežių šviežiai šviečiu švietimo",
+  neg:"išvertė viešbutis viešnia išvedė išvežė viešėjo išvengė šveitė šveičia viešnagė išveda išveža sviestą sviestas sviedė žviegia sviedinys dviejų kviečia pakvietė dviese kviesti kvietė kvietimas dviejuose kviečiai avietė švilpia švilpė sušvito avietinis švilpimas priešpiet nušvito švinas švilpukas",
+  forms:"šviesos/šviesa šviesa/šviesą šviesiai/šviesių šviečia/šviečiame šviežia/šviežios švietimas/švietimą šviežias/šviežio šviesus/šviesūs šviesi/šviesiu šviečiu/šviečia šviežios/šviežia apšviesti/apšviesk šviežiai/šviežių šviesti/šviestų pašvietė/pašvietėme švieselė/švieselės šviesulys/šviesulių pašviesti/pašviesk švietė/švietėme nušvietė/nušviečiau nušviesti/nušviestų apšvietė/apšviečiau apšvietimas/apšvietimo šviesoforas/šviesoforo",
+  sent:["Saulė šviečia nuo pat ryto.","Kambaryje dega šviesa.","Turguje pirkome šviežių uogų."]},
+ {u:"imas",type:"suffix",
+  pos:"ėjimas bėgimas nešimas piešimas važiavimas dainavimas žaidimas plaukimas šokimas kritimas laukimas skridimas gėrimas kūrimas judėjimas pabėgimas atėjimas išėjimas įėjimas perėjimas priėmimas gimimas augimas kirpimas kepimas virimas siuvimas mezgimas čiuožimas pirkimas pardavimas plovimas radimas metimas spyrimas švilpimas plojimas grojimas lipimas nėrimas atradimas išradimas pratimas sveikinimas",
+  neg:"skaitymas rašymas mokymas gražumas laukiamas nešamas kaminas ėjimo bėgimui piešimą žaidimai šokimus bėgimą nešimai piešimų važiavimo dainavimą plaukimų šokimo kritimą laukimai skridimų maistas mokymasis pasimatymas gydymas valdymas kinas katinas įsakymas bandymas aprašymas atsakymas prašymas įrodymas užsakymas",
+  forms:"ėjimas/ėjimo bėgimas/bėgimo piešimas/piešimai žaidimas/žaidimai plaukimas/plaukimo šokimas/šokimai dainavimas/dainavimo skridimas/skridimai kūrimas/kūrimo augimas/augimą gėrimas/gėrimai įėjimas/įėjimų judėjimas/judėjimo gimimas/gimimą atradimas/atradimai metimas/metimų išėjimas/išėjimo priėmimas/priėmimą perėjimas/perėjimai kritimas/kritimų išradimas/išradimo nešimas/nešimą lipimas/lipimai kirpimas/kirpimų",
+  sent:["Šis žaidimas – tai bėgimas ir šokimas kartu.","Plaukimas baseine jam patinka labiau nei piešimas.","Ilgas važiavimas ir laukimas vaikus nuvargino."]},
+ {u:"ymas",type:"suffix",
+  pos:"skaitymas rašymas mokymas valgymas darymas matymas sakymas atsakymas užsakymas įsakymas prašymas gydymas laikymas rodymas įrodymas nurodymas statymas taisymas klausymas lankymas valymas maišymas laistymas mėtymas bandymas tvarkymas lipdymas aprašymas užrašymas atidarymas uždarymas mokymasis glostymas šildymas šaldymas pildymas valdymas pataisymas pastatymas pasimatymas",
+  neg:"skaitymo rašymą mokymai valgymų darymo matymą sakymai atsakymų užsakymo įsakymą kaimas kūrimas žaidimas augimas gėrimas mėlynas įėjimas ėjimas bėgimas klausimas judėjimas švietimas vyras pirmas namas rytas žemas kiemas linksmas krūmas grybas laukiamas nematomas astronomas gražumas strypas",
+  forms:"gydymas/gydymo mokymas/mokymą valdymas/valdymai įsakymas/įsakymų bandymas/bandymo aprašymas/aprašymą atsakymas/atsakymai prašymas/prašymų įrodymas/įrodymo užsakymas/užsakymą valymas/valymai rašymas/rašymų statymas/statymo tvarkymas/tvarkymą sakymas/sakymai mėtymas/mėtymų laikymas/laikymo skaitymas/skaitymą lipdymas/lipdymai šaldymas/šaldymų pildymas/pildymo nurodymas/nurodymą šildymas/šildymai laistymas/laistymų",
+  sent:["Skaitymas ir rašymas man patinka.","Tavo atsakymas buvo teisingas.","Kambario tvarkymas užtruko valandą."]},
+ {u:"elis",type:"suffix",
+  pos:"namelis vaikelis stalelis paukštelis takelis medelis upelis vėjelis tunelis modelis obelis kelis brolelis tėvelis senelis sūnelis kiškelis žirgelis šunelis zuikelis varpelis kalnelis laivelis langelis lapelis ratelis miškelis sodelis suolelis puodelis šaukštelis raktelis batelis žiogelis drugelis kiemelis kelelis motelis žaislelis bokštelis tiltelis krepšelis maišelis lašelis",
+  neg:"kelias pelės eilės elnias ežerėlis namelio takeliu vaikeliai mielas gėlelė kelnės vėlus vaikelį staleliai paukštelių takelio medelį upeliai vėjelių tunelio modelį obels pleistras apelsinas sliekas smėlis spalis vadovėlis debesėlis gabalėlis priešdėlis kambarėlis brolis numeris medis pasaulis",
+  forms:"namelis/namelio vaikelis/vaikeliai stalelis/staleliai paukštelis/paukšteliai takelis/takeliu medelis/medeliai upelis/upelio tunelis/tuneliai kelis/kelio modelis/modelį senelis/seneliai tėvelis/tėvelių puodelis/puodelio maišelis/maišelį sodelis/sodeliai batelis/batelių kelelis/kelelio šunelis/šunelį brolelis/broleliai kiškelis/kiškelių žirgelis/žirgelio zuikelis/zuikelį miškelis/miškeliai suolelis/suolelių",
+  sent:["Prie upelio stovi mažas namelis.","Paukštelis ir žiogelis pasislėpė po lapu.","Siauras takelis ir upelis vingiavo per pievą."]},
+ {u:"ukas",type:"suffix",
+  pos:"šuniukas kačiukas berniukas ančiukas paukščiukas namukas lapukas kamuoliukas stalčiukas sukasi plaukas laukas viščiukas meškiukas ežiukas kiškiukas paršiukas ožiukas arkliukas lokiukas puodukas akmenukas pagaliukas ledukas sūriukas batukas ratukas staliukas suoliukas grybukas broliukas tėtukas senukas nykštukas mygtukas lipdukas ledinukas pieštukas trintukas drožtukas segtukas skirtukas plaktukas kauliukas",
+  neg:"rūkas ūkis takas šukos šuniuko kačiuką berniukai sliekas vilkas sukosi auksas kaukė ančiukų paukščiuko namuką lapukai kamuoliukų stalčiuko plauko lauko viščiukų meškiuko druska pasuko auksinis paskutinis suskambo suskaičiavo draugas anūkas nuotraukos pertraukos ištraukos laikas vaikas naujas",
+  forms:"šuniukas/šuniukai kačiukas/kačiuko berniukas/berniukai ančiukas/ančiukai namukas/namuko lapukas/lapukai laukas/laukai plaukas/plaukai sukasi/sukosi mygtukas/mygtuką ežiukas/ežiukai ožiukas/ožiukų ledukas/leduko batukas/batuką ratukas/ratukai tėtukas/tėtukų staliukas/staliuko nykštukas/nykštuką lokiukas/lokiukai puodukas/puodukų sūriukas/sūriuko grybukas/grybuką lipdukas/lipdukai segtukas/segtukų",
+  sent:["Šuniukas ir kačiukas žaidė kieme.","Berniukas nupiešė, kaip ančiukas plaukia tvenkinyje.","Vėjyje sukasi lapukas."]},
+ {u:"inis",type:"suffix",
+  pos:"medinis auksinis sidabrinis geležinis popierinis stiklinis vasarinis žieminis rudeninis rytinis vakarinis naktinis jūrinis pieninis vaisinis braškinis vidinis išorinis galinis priekinis šoninis apatinis paskutinis vidurinis šventinis sportinis muzikinis kiaušinis krepšinis tinklinis rankinis šaltinis avietinis akmeninis molinis odinis kailinis šiaudinis lininis šilkinis guminis metalinis kampinis viršutinis",
+  neg:"medinio auksinį sidabriniai geležinių popierinio stiklinį vasariniai žieminių rudeninio rytinį mokinys traukinys trupinys tinginys sviedinys sritis ateitis šaknis ugnis kinas kailis katinas kojinės peilis straipsnis linksmas traukinio lapkritis krosnis marškiniai žirnis dainose purvinas kokteilis lagaminas gražesnis",
+  forms:"šaltinis/šaltinio medinis/medinį vidinis/vidiniai išorinis/išorinių auksinis/auksinio apatinis/apatinį galinis/galiniai muzikinis/muzikinių krepšinis/krepšinio naktinis/naktinį metalinis/metaliniai rankinis/rankinių sportinis/sportinio geležinis/geležinį rytinis/rytiniai šoninis/šoninių priekinis/priekinio kiaušinis/kiaušinį lininis/lininiai kampinis/kampinių tinklinis/tinklinio pieninis/pieninį vaisinis/vaisiniai kailinis/kailinių",
+  sent:["Medinis namelis stovi prie ežero.","Krepšinis yra mano mėgstamas žaidimas.","Pusryčiams buvo virtas kiaušinis."]},
+ {u:"davo",type:"ending",
+  pos:"eidavo būdavo sakydavo darydavo žaisdavo skaitydavo rašydavo valgydavo miegodavo bėgdavo grįždavo ateidavo važiuodavo dainuodavo gyvendavo dirbdavo mėgdavo turėdavo norėdavo galėdavo žinodavo matydavo girdėdavo sėdėdavo stovėdavo laukdavo nešdavo duodavo imdavo klausdavo kepdavo virdavo šokdavo juokdavosi keldavosi eidavome būdavome plaukdavo skrisdavo pasakodavo padėdavo piešdavo žiūrėdavo kalbėdavo",
+  neg:"eidavau būdavau sakydavau darydavau žaisdavau skaitydavai rašydavau valgydavai miegodavau bėgdavai vadovas dovana vadovė dovanojo vadovėlis apdovanojo dainuodavau eidavai būdavai žaisdavai sakydavai perdavė atidavė davė atvažiavo padavė nuvažiavo sapnavo pardavėjas deklamavo sugavo draugavo pardavimas strazdanos pervažiavo pravažiavo",
+  forms:"būdavo/būdavau sakydavo/sakydavau eidavo/eidavau turėdavo/turėdavau ateidavo/ateidavau padėdavo/padėdavai galėdavo/galėdavau duodavo/duodavai mėgdavo/mėgdavau darydavo/darydavau bėgdavo/bėgdavau kepdavo/kepdavai virdavo/virdavau imdavo/imdavai žinodavo/žinodavau laukdavo/laukdavai piešdavo/piešdavau dirbdavo/dirbdavai girdėdavo/girdėdavau klausdavo/klausdavai keldavosi/keldavausi plaukdavo/plaukdavai skrisdavo/skrisdavau grįždavo/grįždavau",
+  sent:["Senelis kasdien eidavo prie upės.","Vasarą vaikai žaisdavo kieme iki vakaro.","Mama vakarais skaitydavo pasakas."]},
+ {u:"uose",type:"ending",
+  pos:"namuose miškuose laukuose kiemuose miestuose languose soduose keliuose kalnuose ežeruose medžiuose laivuose daržuose parkuose sapnuose filmuose juose šiuose tuose visuose kituose dviejuose kaimuose kraštuose butuose krūmuose lizduose laiškuose žodžiuose tekstuose batuose rūbuose pietuose rytuose vakaruose laikuose turguose delnuose plaukuose puoselėja kambariuose upeliuose",
+  neg:"namų miškai laukai kiemų miestus langų sodų keliai kalnai ežerų sesuo kitose vietose rankose šiose visose keliose knygose jose mokyklose salose nuostabus pievose dainose puodelis lentynose suolelis pasakose jūrose skruostas kojose kuriose juosta juostos uostas uostą",
+  forms:"namuose/namų juose/jose kituose/kitose visuose/visose rytuose/rytus šiuose/šiose tuose/tose miškuose/miškai keliuose/kelius kalnuose/kalnų miestuose/miestus laukuose/laukai filmuose/filmų pietuose/pietus kaimuose/kaimai vakaruose/vakarų soduose/sodai kraštuose/kraštai parkuose/parkų dviejuose/dviejose tekstuose/tekstus batuose/batų rūbuose/rūbai ežeruose/ežerus",
+  sent:["Vaikai žaidė namuose.","Miškuose auga grybai ir uogos.","Paukščiai suka lizdus medžiuose."]}
+].map(U=>({u:U.u, type:U.type, pos:U.pos.split(" "), neg:U.neg.split(" "), forms:U.forms.split(" ").map(p=>p.split("/")), sent:U.sent}));
+/*END*/
+
+const TYPES = {
+  prefix:{label:"priešdėlis", cls:"t-prefix"},
+  syll:{label:"skiemuo", cls:"t-root"},
+  cluster:{label:"samplaika", cls:"t-root"},
+  suffix:{label:"priesaga", cls:"t-ending"},
+  ending:{label:"galūnė", cls:"t-ending"},
+  custom:{label:"savas", cls:"t-custom"}
+};
+/* letters a child most easily confuses with each letter: look-alikes and sound-alikes */
+const CONF = {a:"oeą", ą:"aę", b:"dp", c:"čs", č:"cš", d:"bt", e:"ėaę", ę:"eą", ė:"ei", f:"tv", g:"kj", h:"kn", i:"yįl", į:"iy", y:"iį", j:"ig", k:"gh", l:"it", m:"n", n:"mu", o:"au", p:"bd", r:"nl", s:"zš", š:"sž", t:"dl", u:"ūųo", ų:"uū", ū:"uų", v:"uf", z:"sž", ž:"zš"};
+const STAGES = [
+  {id:"s1", name:"Rask vienetą"},
+  {id:"s2", name:"Vienetas žodyje"},
+  {id:"s3", name:"Kurį žodį matei?"},
+  {id:"s4", name:"Perskaityk balsu"},
+  {id:"s5", name:"Sakiniai"}
+];
+const SPACING = [0, 0.1, 0.22];
+const PLMIN = 15, PLMAX = 900;      /* limits of the time per letter, ms */
+const LETTERS = /^[a-ząčęėįšųūž]+$/;
+
+/* ---------- small helpers ---------- */
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random()*n);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const sample = (a,k) => shuffle(a.slice()).slice(0,k);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const fmtS = ms => (ms/1000).toFixed(1).replace(".",",")+" s";
+const q = s => "„"+s+"“";
+function h(tag, props){
+  const e = document.createElement(tag);
+  if(props) for(const k in props){
+    const v = props[k];
+    if(v==null || v===false) continue;
+    if(k==="class") e.className = v;
+    else if(k==="text") e.textContent = v;
+    else if(k.slice(0,2)==="on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v===true ? "" : v);
+  }
+  for(let i=2;i<arguments.length;i++){
+    const c = arguments[i];
+    (Array.isArray(c) ? c : [c]).forEach(x=>{ if(x==null || x===false) return; e.append(x.nodeType ? x : document.createTextNode(String(x))); });
+  }
+  return e;
+}
+const ICON = {
+  ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+function icon(name, cls){ const s = h("span",{class:"ic"+(cls?" "+cls:"")}); s.innerHTML = ICON[name]; return s; }
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let toastTimer = 0;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("on"), 2600); }
+function blurActive(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+
+/* ---------- letter-string tools ---------- */
+function perms(s){
+  const out = new Set(), a = [...s];
+  (function rec(k){
+    if(k===a.length){ out.add(a.join("")); return; }
+    for(let i=k;i<a.length;i++){ [a[k],a[i]]=[a[i],a[k]]; rec(k+1); [a[k],a[i]]=[a[i],a[k]]; }
+  })(0);
+  out.delete(s);
+  return [...out];
+}
+function adjSwaps(s){
+  const out = new Set(), a = [...s];
+  for(let i=0;i<a.length-1;i++){ const b=a.slice(); [b[i],b[i+1]]=[b[i+1],b[i]]; const t=b.join(""); if(t!==s) out.add(t); }
+  return [...out];
+}
+function nearMiss(s){
+  const out = new Set(), a = [...s];
+  a.forEach((ch,i)=>{ [...(CONF[ch]||"")].forEach(r=>{ const b=a.slice(); b[i]=r; const t=b.join(""); if(t!==s) out.add(t); }); });
+  return [...out];
+}
+/* how a word without the unit resembles it: same letters in another order, one letter different, or neither */
+function foilType(u, w){
+  const n = u.length, P = new Set(perms(u)), N = new Set(nearMiss(u));
+  let near = false;
+  for(let i=0;i+n<=w.length;i++){
+    const s = w.substr(i,n);
+    if(P.has(s)) return "tvarka";
+    if(N.has(s)) near = true;
+    else if(n>=3){ let d=0; for(let j=0;j<n;j++) if(s[j]!==u[j]) d++; if(d===1) near = true; }
+  }
+  return near ? "raidė" : "kita";
+}
+function unitPos(u, w){
+  const i = w.indexOf(u);
+  if(i<0) return "";
+  if(i===0) return "pradžia";
+  if(i+u.length===w.length) return "galas";
+  return "vidurys";
+}
+function altIn(u, w, avoid){
+  const i = w.indexOf(u); if(i<0) return null;
+  const mk = (p,type) => ({s:w.slice(0,i)+p+w.slice(i+u.length), type});
+  const a = adjSwaps(u).map(p=>mk(p,"tvarka")).filter(o=>!avoid.includes(o.s));
+  const b = nearMiss(u).map(p=>mk(p,"raidė")).filter(o=>!avoid.includes(o.s));
+  const first = Math.random()<0.5 ? a : b, second = first===a ? b : a;
+  const pool = first.length ? first : second;
+  return pool.length ? pool[rnd(pool.length)] : null;
+}
+function order(a){
+  for(let k=0;k<60;k++){
+    shuffle(a);
+    let run=1, ok=true;
+    for(let i=1;i<a.length;i++){ run = a[i].tgt===a[i-1].tgt ? run+1 : 1; if(run>3){ ok=false; break; } }
+    if(ok) break;
+  }
+  return a;
+}
+
+/* ---------- state ---------- */
+const S = {
+  set: Object.assign({pl:250, wl:1, spacing:0, upper:false, len:16, mask:true, code:""}, store.get("rv.settings", {})),
+  unit: store.get("rv.unit", "pra"),
+  custom: store.get("rv.custom", []),
+  sessions: store.get("rv.sessions", []),
+  mem: store.get("rv.PL", {}),
+  resume: store.get("rv.resume", null),
+  run: null, view: "home"
+};
+S.set.stages = Object.assign({s1:true,s2:true,s3:true,s4:true,s5:true}, S.set.stages||{});
+S.set.keys = Object.assign({yes:{code:"ArrowRight", key:"ArrowRight", label:"→"}, no:{code:"ArrowLeft", key:"ArrowLeft", label:"←"}}, S.set.keys||{});
+if(!Array.isArray(S.custom)) S.custom = [];
+if(!Array.isArray(S.sessions)) S.sessions = [];
+const saveSet = () => store.set("rv.settings", S.set);
+const disp = s => S.set.upper ? s.toLocaleUpperCase("lt") : s;
+const expoFor = (pl, item) => Math.max(50, Math.min(8000, Math.round(pl*[...item].length)));
+/* the longest word allowed in stages 2-4: a word cannot be shorter than its unit, so the limit follows the unit */
+const WL = [4, 6];
+const limitFor = U => S.set.wl<2 ? U.u.length + WL[S.set.wl] : 99;
+function wlLabels(U){
+  const o = $("wl").options;
+  o[0].textContent = "iki "+(U.u.length+WL[0])+" raidžių";
+  o[1].textContent = "iki "+(U.u.length+WL[1])+" raidžių";
+}
+
+const POOL = [...new Set(UNITS.flatMap(U=>U.pos.concat(U.neg)))];
+const prepCustom = c => ({u:c.u, type:"custom", pos:c.pos||[], neg:c.neg||[], forms:null, sent:c.sent||[], custom:true});
+const allUnits = () => UNITS.concat(S.custom.map(prepCustom));
+const keyOf = U => (U.custom ? "c:" : "") + U.u;
+function curUnit(){ const all = allUnits(); return all.find(U=>keyOf(U)===S.unit) || all.find(U=>U.u==="pra") || all[0]; }
+function avail(U, id){
+  if(id==="s1") return true;
+  if(id==="s2") return U.pos.length>=6 && U.neg.length>=6;
+  if(id==="s3" || id==="s4") return U.pos.length>=6;
+  return U.sent.length>=1;
+}
+const stageNo = id => STAGES.findIndex(s=>s.id===id)+1;
+const stageName = id => STAGES.find(s=>s.id===id).name;
+
+/* ---------- the window ---------- */
+function Win(root){
+  const g = c => root.querySelector(c);
+  const fix=g(".fix"), stim=g(".stim"), mask=g(".mask"), fb=g(".fb");
+  const layers = [fix, stim, mask, fb];
+  const only = el => layers.forEach(l=>l.classList.toggle("on", l===el));
+  return {
+    root,
+    clear(){ only(null); },
+    fix(){ only(fix); },
+    setStim(t){ stim.textContent = t; },
+    showStim(){ only(stim); },
+    mask(n){ mask.textContent = "#".repeat(n); only(mask); },
+    feedback(node){ fb.replaceChildren(node); only(fb); },
+    font(px){ root.style.setProperty("--fs", px+"px"); },
+    spacing(em){ root.style.setProperty("--ls", em+"em"); }
+  };
+}
+const W0 = Win($("heroWin")), W = Win($("win"));
+function fitWidth(w, chars, cap){
+  const per = (S.set.upper ? 0.74 : 0.6) + SPACING[S.set.spacing];
+  return Math.max(18, Math.floor(Math.min(cap, (w*0.84)/(Math.max(chars,3)*per))));
+}
+const fitFont = (box, chars, cap) => fitWidth(box.clientWidth || 640, chars, cap);
+/* the three answer words of stage 3 must each fit their button on one line */
+function optFont(fs, chars){
+  const full = $("answers").clientWidth || 640;
+  const one = window.matchMedia("(max-width:520px)").matches ? full : (full-28)/3;
+  return fitWidth(one-24, chars, Math.round(fs*0.5));
+}
+/* shows the stimulus for ms, aligned to screen frames; resolves with the time it was really visible */
+function expose(win, ms, alive, onShown){
+  return new Promise(res=>{
+    let t0 = 0;
+    function f(ts){
+      if(!alive()){ res(-1); return; }
+      if(!t0){ t0 = ts; win.showStim(); if(onShown) onShown(performance.now()); requestAnimationFrame(f); return; }
+      if(ts - t0 >= ms - 8){ win.clear(); res(ts - t0); }
+      else requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  });
+}
+async function fontsReady(){
+  try{ await Promise.race([Promise.all([document.fonts.load('64px "Andika"'), document.fonts.load('700 24px "Baloo 2"')]), sleep(1500)]); }catch(e){}
+}
+
+/* ---------- answer keys ---------- */
+let capture = null;                       /* "yes" or "no" while waiting for a key press */
+/* a key is recognised by its place on the keyboard, so Caps Lock or a changed layout does not break it; its label is what the key types */
+const lc = s => (s||"").toLowerCase();
+const isKey = (e, k) => !!k && ((!!k.code && e.code===k.code) || (!!k.key && lc(e.key)===lc(k.key)));
+const sameKey = (a, b) => !!a && !!b && ((!!a.code && a.code===b.code) || (!!a.key && lc(a.key)===lc(b.key)));
+/* the Lithuanian layout types letters on the number row, so 1, 2, 3 are read from the key's place as well */
+const digitOf = e => { const m = /^(?:Digit|Numpad)([1-3])$/.exec(e.code||""); return m ? +m[1] : (/^[1-3]$/.test(e.key||"") ? +e.key : 0); };
+const NO_KEY = /^(Shift|Control|Alt|AltGraph|Meta|OS|CapsLock|NumLock|ScrollLock|ContextMenu|PrintScreen|Pause|Dead|Unidentified|Process|F\d{1,2})$/;
+function keyLabel(e){
+  const named = {ArrowLeft:"←", ArrowRight:"→", ArrowUp:"↑", ArrowDown:"↓", PageUp:"Page Up", PageDown:"Page Down"};
+  const c = e.code || "", k = e.key || "";
+  if(named[c]) return named[c];
+  if(k.length===1) return (/^Numpad/.test(c) ? "Num " : "") + k.toLocaleUpperCase("lt");
+  return named[k] || k || c || "?";
+}
+let keyText = "";
+function keyMsg(t){ keyText = t; document.querySelectorAll(".keymsg").forEach(el=>{ el.textContent = t; el.hidden = !t; }); }
+/* the sentences that name the keys; they are rewritten whenever a key changes */
+function keyLine(kind){
+  const K = S.set.keys;
+  return kind==="mark" ? "Klaviatūra: "+K.yes.label+" – teisingai, "+K.no.label+" – neteisingai."
+                       : "Klaviatūra: "+K.yes.label+" – Taip, "+K.no.label+" – Ne.";
+}
+/* fills every key picker on the page: the one in the settings and the one a stage intro may open */
+function renderKeys(){
+  const K = S.set.keys, word = {yes:"Taip", no:"Ne"};
+  document.querySelectorAll(".keyslot").forEach(slot=>{
+    if(!slot.firstChild) ["no","yes"].forEach(w=>slot.append(h("button",{class:"btn small", type:"button", "data-key":w,
+      onclick:()=>{ capture = capture===w ? null : w; keyMsg(""); renderKeys(); }})));
+    slot.querySelectorAll("[data-key]").forEach(b=>{
+      const w = b.getAttribute("data-key");
+      b.textContent = capture===w ? "Spauskite klavišą…" : word[w]+": "+K[w].label;
+      b.setAttribute("aria-pressed", String(capture===w));
+    });
+  });
+  keyMsg(keyText);
+  document.querySelectorAll("[data-keytext]").forEach(el=>{ el.textContent = keyLine(el.getAttribute("data-keytext")); });
+  document.querySelectorAll(".ans small[data-k]").forEach(el=>{ el.textContent = K[el.getAttribute("data-k")].label; });
+}
+function stopCapture(){ if(capture || keyText){ capture = null; keyMsg(""); renderKeys(); } }
+function captureKey(e){
+  if(e.ctrlKey || e.metaKey || e.altKey) return;          /* browser shortcuts stay untouched */
+  e.preventDefault(); e.stopPropagation();
+  if(e.key==="Escape"){ stopCapture(); return; }
+  if(e.key===" " || e.key==="Spacebar" || e.key==="Enter" || e.key==="Tab"){ keyMsg("Tarpas, „Enter“ ir „Tab“ palikti programai. Pasirinkite kitą klavišą."); return; }
+  if(!e.key || NO_KEY.test(e.key)){ keyMsg("Šis klavišas netinka. Pasirinkite raidės, skaičiaus ar rodyklės klavišą."); return; }
+  const k = {code:e.code||"", key:e.key, label:keyLabel(e)}, other = capture==="yes" ? "no" : "yes";
+  if(sameKey(k, S.set.keys[other])){ keyMsg("Šis klavišas jau skirtas kitam atsakymui. Pasirinkite kitą."); return; }
+  S.set.keys[capture] = k; capture = null; saveSet(); keyMsg(""); renderKeys();
+}
+
+/* ---------- home ---------- */
+let demoTok = 0;
+function restHero(){
+  demoTok++;
+  const U = curUnit(), u = disp(U.u);
+  W0.font(fitFont($("heroWin"), U.u.length, 104));
+  W0.spacing(SPACING[S.set.spacing]);
+  W0.setStim(u);
+  W0.showStim();
+  $("demoNote").textContent = "Pirmą kartą "+q(u)+" bus rodoma "+expoFor(S.set.pl, U.u)+" ms, o 8 raidžių žodis – "+fmtS(S.set.pl*8)+". Toliau laikas trumpėja pats.";
+}
+async function demo(){
+  restHero();
+  const my = demoTok, alive = () => demoTok===my && S.view==="home";
+  const U = curUnit();
+  W0.fix();
+  await sleep(600); if(!alive()) return;
+  const d = await expose(W0, expoFor(S.set.pl, U.u), alive); if(d<0) return;
+  if(S.set.mask){ W0.mask(U.u.length+1); await sleep(150); if(!alive()) return; }
+  W0.clear();
+  await sleep(350); if(!alive()) return;
+  W0.showStim();
+}
+function selectUnit(U){ S.unit = keyOf(U); store.set("rv.unit", S.unit); renderHome(); restHero(); }
+function resumeFor(U){
+  const r = S.resume;
+  return (r && r.unit===keyOf(U) && r.code===(S.set.code||"") && STAGES.some(s=>s.id===r.next) && avail(U, r.next)) ? r.next : null;
+}
+function renderResume(){
+  const next = resumeFor(curUnit()), b = $("btnResume");
+  b.hidden = !next;
+  if(next) b.textContent = "Tęsti nuo "+stageNo(next)+" etapo: "+stageName(next);
+}
+function renderHome(){
+  const cur = curUnit(), all = allUnits();
+  wlLabels(cur);
+  const groups = [["2 raidės",U=>!U.custom && U.u.length===2],["3 raidės",U=>!U.custom && U.u.length===3],["4 raidės",U=>!U.custom && U.u.length>=4],["Savi",U=>!!U.custom]];
+  $("unitGroups").replaceChildren(...groups.map(([label,fn])=>{
+    const chips = h("div",{class:"chips"}, all.filter(fn).map(U=>
+      h("button",{class:"chip "+TYPES[U.type].cls, type:"button", "aria-pressed":String(keyOf(U)===keyOf(cur)), onclick:()=>selectUnit(U)}, disp(U.u))));
+    if(label==="Savi") chips.append(h("button",{class:"chip add", type:"button", "aria-expanded":String(!$("customPanel").hidden), onclick:toggleCustom}, "+ savas vienetas"));
+    return h("div",{class:"ugroup"}, h("span",{class:"glabel",text:label}), chips);
+  }));
+  const info = [h("span",{class:"pill "+TYPES[cur.type].cls, text:TYPES[cur.type].label}),
+    h("span",{text:"Žodžių su vienetu: "+cur.pos.length+", be jo: "+cur.neg.length+", sakinių: "+cur.sent.length+"."})];
+  if(cur.custom) info.push(h("button",{class:"link", type:"button", onclick:()=>removeCustom(cur.u)}, "Pašalinti"));
+  $("unitInfo").replaceChildren(...info);
+  $("stageChips").replaceChildren(...STAGES.map((st,i)=>{
+    const ok = avail(cur, st.id);
+    return h("button",{class:"chip stage", type:"button", disabled:!ok, title: ok ? null : "Šiam vienetui trūksta žodžių arba sakinių",
+      "aria-pressed":String(ok && !!S.set.stages[st.id]),
+      onclick:()=>{ S.set.stages[st.id] = !S.set.stages[st.id]; saveSet(); renderHome(); }},
+      h("b",{text:String(i+1)}), st.name);
+  }));
+  $("pl").value = S.set.pl; $("plout").textContent = S.set.pl+" ms raidei";
+  $("wl").value = String(S.set.wl);
+  $("spacing").value = String(S.set.spacing); $("upper").value = S.set.upper ? "1" : "0";
+  $("len").value = String(S.set.len); $("mask").checked = !!S.set.mask; $("code").value = S.set.code || "";
+  $("startMsg").hidden = true;
+  renderKeys(); renderResume();
+}
+function toggleCustom(){
+  const p = $("customPanel"); p.hidden = !p.hidden; $("cmsg").hidden = true;
+  renderHome();
+  if(!p.hidden) $("cu").focus();
+}
+const parseWords = t => [...new Set(t.normalize("NFC").toLocaleLowerCase("lt").split(/[\s,;]+/).map(w=>w.replace(/[^a-ząčęėįšųūž]/g,"")).filter(Boolean))];
+function saveCustom(){
+  const msg = $("cmsg"), say = t => { msg.textContent = t; msg.hidden = false; };
+  const u = $("cu").value.normalize("NFC").trim().toLocaleLowerCase("lt");
+  if(u.length<2 || u.length>6 || !LETTERS.test(u)){ say("Vienetą sudaro 2–6 lietuviškos raidės, be tarpų."); return; }
+  let pos = parseWords($("cpos").value), neg = parseWords($("cneg").value);
+  const notes = [];
+  const badPos = pos.filter(w=>!w.includes(u)), badNeg = neg.filter(w=>w.includes(u));
+  if(badPos.length) notes.push("Be vieneto, todėl praleisti: "+badPos.join(", ")+".");
+  if(badNeg.length) notes.push("Su vienetu, todėl praleisti iš antro sąrašo: "+badNeg.join(", ")+".");
+  pos = pos.filter(w=>w.includes(u) && w!==u); neg = neg.filter(w=>!w.includes(u));
+  if(pos.length<6) shuffle(POOL.filter(w=>w.includes(u) && w!==u && !pos.includes(w))).slice(0, 12-pos.length).forEach(w=>pos.push(w));
+  if(neg.length<6){
+    const rank = {tvarka:0, "raidė":1, kita:2};
+    const cand = shuffle(POOL.filter(w=>!w.includes(u) && !neg.includes(w))).map(w=>[rank[foilType(u,w)], w]).sort((a,b)=>a[0]-b[0]);
+    cand.slice(0, 12-neg.length).forEach(c=>neg.push(c[1]));
+  }
+  const sent = $("csent").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  S.custom = S.custom.filter(c=>c.u!==u).concat([{u, pos, neg, sent}]);
+  store.set("rv.custom", S.custom);
+  S.unit = "c:"+u; store.set("rv.unit", S.unit);
+  ["cu","cpos","cneg","csent"].forEach(id=>{ $(id).value = ""; });
+  if(pos.length<6) notes.push("Žodžių su vienetu mažiau nei 6, todėl veiks tik pirmas etapas.");
+  $("customPanel").hidden = notes.length===0;
+  renderHome(); restHero();
+  if(notes.length) say(notes.join(" ")); else toast("Vienetas išsaugotas.");
+}
+function removeCustom(u){
+  S.custom = S.custom.filter(c=>c.u!==u); store.set("rv.custom", S.custom);
+  S.unit = "pra"; store.set("rv.unit", S.unit);
+  renderHome(); restHero();
+}
+
+/* ---------- building a cycle ---------- */
+/* k words no longer than the chosen limit; if there are too few, the shortest of the rest fill the gap */
+function pickWords(list, k, m, len){
+  const L = len || (w=>w.length);
+  const fit = list.filter(w=>L(w)<=m);
+  if(fit.length>=k) return sample(fit, k);
+  const rest = shuffle(list.filter(w=>L(w)>m)).sort((a,b)=>L(a)-L(b));
+  return shuffle(fit.concat(rest.slice(0, k-fit.length)));
+}
+function buildS1(u, n){
+  const k = Math.floor(n/2), P = perms(u), A = adjSwaps(u), N = nearMiss(u);
+  const foils = [], cnt = {};
+  for(let i=0;i<n-k;i++){
+    let pool = (i%2===0) ? ((A.length && Math.random()<0.6) ? A : P) : N;
+    if(!pool.length) pool = P.length ? P : N;
+    let f = pool[rnd(pool.length)], tries = 0;
+    while((cnt[f]||0)>=2 && tries++<20) f = pool[rnd(pool.length)];
+    cnt[f] = (cnt[f]||0)+1;
+    foils.push({item:f, tgt:false, ft: P.includes(f) ? "tvarka" : "raidė"});
+  }
+  const targets = Array.from({length:k}, ()=>({item:u, tgt:true}));
+  return order(targets.concat(foils));
+}
+function buildS2(U, n){
+  const k = Math.min(Math.floor(n/2), U.pos.length), m = Math.min(n-k, U.neg.length);
+  const lim = limitFor(U);
+  return order(pickWords(U.pos,k,lim).map(w=>({item:w, tgt:true, pos:unitPos(U.u,w)}))
+    .concat(pickWords(U.neg,m,lim).map(w=>({item:w, tgt:false, ft:foilType(U.u,w)}))));
+}
+function buildS3(U, n){
+  let forms = (U.forms && U.forms.length>=4) ? U.forms : U.pos.map(w=>[w,null]);
+  forms = pickWords(forms, Math.min(n, forms.length), limitFor(U), f=>f[0].length);
+  return forms.map(([w,v])=>{
+    const opts = [{s:w, type:"taikinys"}];
+    if(v) opts.push({s:v, type:"galūnė"});
+    while(opts.length<3){ const o = altIn(U.u, w, opts.map(x=>x.s)); if(!o) break; opts.push(o); }
+    return {item:w, tgt:true, opts:shuffle(opts)};
+  });
+}
+function buildS4(U, n){
+  return pickWords(U.pos, Math.min(n, U.pos.length), limitFor(U)).map(w=>({item:w, tgt:true, pos:unitPos(U.u,w)}));
+}
+const memKey = (U, id) => S.set.code ? S.set.code+"|"+keyOf(U)+"|"+id : null;
+function stairInit(U, id){
+  const k = memKey(U, id), saved = k ? S.mem[k] : null;
+  let v = S.set.pl;
+  if(saved) v = Math.min(S.set.pl, Math.round(saved*1.25));
+  return {v, fast:true, streak:0};
+}
+function stairUpdate(st, ok){
+  if(ok){
+    if(st.fast) st.v *= 0.75;
+    else if(++st.streak>=2){ st.v *= 0.87; st.streak = 0; }
+  } else { st.fast = false; st.streak = 0; st.v *= 1.2; }
+  st.v = Math.max(PLMIN, Math.min(PLMAX, st.v));
+}
+
+/* ---------- running a cycle ---------- */
+function show(v){
+  S.view = v; capture = null; keyMsg("");
+  ["home","run","done","hist"].forEach(n=>{ $("v-"+n).hidden = n!==v; });
+  window.scrollTo(0,0);
+  if(v==="home"){ renderHome(); restHero(); }
+}
+function setCard(){
+  $("card").replaceChildren(...[].concat(...arguments).filter(x=>x!=null && x!==false));
+  $("card").hidden = false; $("trialUI").hidden = true;
+  blurActive();
+}
+function hideCard(){ $("card").hidden = true; $("trialUI").hidden = false; }
+function updSteps(){
+  const R = S.run;
+  $("steps").replaceChildren(...R.list.map((id,i)=>h("li",{class: i<R.si ? "done" : i===R.si ? "cur" : null},
+    h("b",{text:String(stageNo(id))}), h("span",{text:stageName(id)}))));
+  $("count").textContent = "";
+}
+async function startRun(fromId){
+  const U = curUnit(), ids = STAGES.map(s=>s.id);
+  let list = ids.filter(id=>S.set.stages[id] && avail(U,id));
+  if(typeof fromId==="string" && ids.includes(fromId)) list = ids.slice(ids.indexOf(fromId)).filter(id=>avail(U,id) && (S.set.stages[id] || id===fromId));
+  if(!list.length){ $("startMsg").textContent = "Pasirinkite bent vieną etapą."; $("startMsg").hidden = false; return; }
+  demoTok++; capture = null;
+  await fontsReady();
+  const now = new Date(), p2 = n => String(n).padStart(2,"0");
+  S.run = {U, list, from:(typeof fromId==="string" ? fromId : null), si:-1, token:0, phase:"", onSpace:null, cur:null,
+    session:{id:now.getTime(), date:now.getFullYear()+"-"+p2(now.getMonth()+1)+"-"+p2(now.getDate())+" "+p2(now.getHours())+":"+p2(now.getMinutes()),
+      code:S.set.code||"", unit:U.u, type:TYPES[U.type].label, pl0:S.set.pl, maxLen:limitFor(U), spacing:S.set.spacing, upper:S.set.upper?1:0, mask:S.set.mask?1:0, stages:[]}};
+  show("run");
+  nextStage();
+}
+function nextStage(){
+  const R = S.run; if(!R) return;
+  R.si++;
+  if(R.si>=R.list.length){ finish(null); return; }
+  const id = R.list[R.si], U = R.U, n = S.set.len;
+  updSteps();
+  if(id==="s5"){ R.cur = {id}; introSentences(); return; }
+  let trials;
+  if(id==="s1") trials = buildS1(U.u, n);
+  else if(id==="s2") trials = buildS2(U, n);
+  else if(id==="s3") trials = buildS3(U, n===12 ? 6 : 8);
+  else trials = buildS4(U, n===12 ? 6 : n===16 ? 8 : 12);
+  R.cur = {id, trials, i:0, st:stairInit(U,id)};
+  showIntro(id);
+}
+/* the two quiet ways out that sit under every stage's start button */
+function minorLinks(){
+  const R = S.run, last = R.si===R.list.length-1;
+  return h("div",{class:"minor"},
+    last ? null : h("button",{class:"link", type:"button", onclick:skipStage, text:"Praleisti šį etapą"}),
+    h("button",{class:"link", type:"button", onclick:exitRun, text:"Baigti šiam kartui"}));
+}
+function skipStage(){
+  const R = S.run; if(!R || (R.phase!=="intro" && R.phase!=="sintro")) return;
+  R.phase = "between"; R.onSpace = null; nextStage();
+}
+function showIntro(id){
+  const R = S.run, U = R.U, u = disp(U.u);
+  R.phase = "intro";
+  const exItem = (txt, yes) => h("span",null, h("span",{class:"pill", text:txt}), icon(yes?"ok":"bad", yes?"good":"poor"), yes?"Taip":"Ne");
+  let lines = [], ex = null, keys = null, pick = null;
+  if(id==="s1"){
+    lines = ["Lange trumpam blykstelės raidės.", "Jei tai lygiai "+q(u)+", spausk „Taip“. Jei raidės kitos ar sukeistos, spausk „Ne“."];
+    const f = adjSwaps(U.u)[0] || nearMiss(U.u)[0];
+    ex = h("div",{class:"ex"}, exItem(u,true), f ? exItem(disp(f),false) : null);
+  } else if(id==="s2"){
+    lines = ["Lange blykstelės žodis.", "Ar jame yra "+q(u)+"? Spausk „Taip“ arba „Ne“."];
+    const p = U.pos.find(w=>unitPos(U.u,w)==="vidurys" && w.length<=8) || U.pos[0], ng = U.neg[0];
+    ex = h("div",{class:"ex"}, exItem(disp(p),true), exItem(disp(ng),false));
+  } else if(id==="s3"){
+    lines = ["Lange blykstelės žodis.", "Paskui pasirink, kurį matei. Žiūrėk ir į žodžio galą."];
+    keys = h("p",{class:"note",text:"Klaviatūra: 1, 2, 3."});
+  } else {
+    lines = ["Lange blykstelės žodis. Pasakyk jį garsiai.", "Suaugęs pažymi, ar pavyko. Tarpo klavišas parodo žodį."];
+  }
+  if(id!=="s3"){
+    /* the keys are named before every stage that uses them and can be changed right here */
+    pick = h("div",{class:"keypick", hidden:true}, h("span",{class:"keyslot"}),
+      h("p",{class:"note", text:"Paspauskite mygtuką, o tada klavišą, kuriuo bus atsakoma."}), h("p",{class:"msg keymsg", hidden:true}));
+    keys = h("p",{class:"note keyrow"}, h("span",{"data-keytext": id==="s4" ? "mark" : "yn"}),
+      h("button",{class:"link", type:"button", "aria-expanded":"false", onclick:e=>{
+        pick.hidden = !pick.hidden; e.currentTarget.setAttribute("aria-expanded", String(!pick.hidden));
+        capture = null; keyMsg(""); renderKeys(); }}, "Keisti klavišus"));
+  }
+  setCard(h("h2",{text:stageName(id)}), lines.map(t=>h("p",{text:t})), ex, keys, pick,
+    h("div",{class:"choice"}, h("button",{class:"btn primary big", type:"button", onclick:begin, text:"Pradėti"}), h("span",{class:"note",text:"arba tarpo klavišas"})),
+    minorLinks());
+  renderKeys();
+  R.onSpace = begin;
+}
+function begin(){
+  const R = S.run; if(!R || R.phase!=="intro") return;
+  R.phase = "starting"; R.onSpace = null;
+  capture = null; keyMsg("");
+  hideCard(); setupStageUI(); runTrial();
+}
+function stageMaxLen(c){
+  let m = Math.max(...c.trials.map(t=>t.item.length));
+  if(c.id==="s3") m = Math.max(m, ...c.trials.flatMap(t=>t.opts.map(o=>o.s.length)));
+  return m;
+}
+function setupStageUI(){
+  const R = S.run, c = R.cur, U = R.U, P = $("prompt");
+  const pill = () => h("span",{class:"pill "+TYPES[U.type].cls, text:disp(U.u)});
+  P.style.setProperty("--ls", SPACING[S.set.spacing]+"em");
+  if(c.id==="s1") P.replaceChildren("Ieškok ", pill());
+  else if(c.id==="s2") P.replaceChildren("Ar žodyje yra ", pill(), "?");
+  else if(c.id==="s3") P.replaceChildren("Kurį žodį matei?");
+  else P.replaceChildren("Pasakyk žodį garsiai");
+  const maxLen = stageMaxLen(c), fs = fitFont($("win"), maxLen, c.id==="s1" ? 104 : 84);
+  W.font(fs); W.spacing(SPACING[S.set.spacing]);
+  $("answers").style.setProperty("--ofs", optFont(fs, maxLen)+"px");
+  $("answers").style.setProperty("--ls", SPACING[S.set.spacing]+"em");
+  renderAnswers();
+}
+function renderAnswers(){
+  const c = S.run.cur, A = $("answers"), K = S.set.keys;
+  A.className = "answers";
+  if(c.id==="s1" || c.id==="s2"){
+    A.replaceChildren(
+      h("button",{class:"ans no", type:"button", onclick:()=>answer(false)}, icon("bad"), h("span",{text:"Ne"}), h("small",{"data-k":"no", text:K.no.label})),
+      h("button",{class:"ans yes", type:"button", onclick:()=>answer(true)}, icon("ok"), h("span",{text:"Taip"}), h("small",{"data-k":"yes", text:K.yes.label})));
+  } else A.replaceChildren(h("p",{class:"waitnote", text:"Žiūrėk į langą."}));
+}
+async function runTrial(){
+  const R = S.run, c = R.cur, t = c.trials[c.i];
+  const tk = ++R.token, alive = () => S.run===R && R.token===tk;
+  R.phase = "fix"; R.onSpace = null;
+  $("count").textContent = (c.i+1)+" / "+c.trials.length;
+  if(c.id==="s3" || c.id==="s4") renderAnswers();
+  blurActive();
+  W.fix();
+  await sleep(500 + rnd(200)); if(!alive()) return;
+  t.pl = Math.round(c.st.v);
+  t.T = expoFor(c.st.v, t.item);          /* longer words stay on screen longer */
+  const txt = disp(t.item);
+  W.setStim(txt);
+  R.phase = "stim";
+  const dur = await expose(W, t.T, alive, ts=>{ t.on = ts; });
+  if(dur<0 || !alive()) return;
+  t.shown = Math.round(dur);
+  if(S.set.mask){ W.mask(txt.length+1); await sleep(150); if(!alive()) return; }
+  W.clear();
+  R.phase = "wait";
+  if(c.id==="s3") showChoices(t);
+  else if(c.id==="s4") showMark();
+}
+function showChoices(t){
+  const A = $("answers");
+  A.className = "answers three";
+  A.replaceChildren(...t.opts.map((o,i)=>h("button",{class:"ans opt", type:"button", onclick:()=>answer(i)},
+    h("span",{class:"optw", text:disp(o.s)}), h("small",{text:String(i+1)}))));
+}
+function showMark(){
+  const R = S.run, A = $("answers"), K = S.set.keys;
+  A.className = "answers mark";
+  A.replaceChildren(
+    h("button",{class:"ans no", type:"button", onclick:()=>answer(false)}, icon("bad"), h("span",{text:"Neteisingai"}), h("small",{text:K.no.label})),
+    h("button",{class:"ans mid", type:"button", onclick:reveal}, h("span",{text:"Parodyti žodį"}), h("small",{text:"tarpo klavišas"})),
+    h("button",{class:"ans yes", type:"button", onclick:()=>answer(true)}, icon("ok"), h("span",{text:"Teisingai"}), h("small",{text:K.yes.label})));
+  R.onSpace = reveal;
+}
+function wordNode(w, u){
+  const s = h("span",{class:"word"}), i = u ? w.indexOf(u) : -1;
+  if(i<0) s.textContent = disp(w);
+  else s.append(disp(w.slice(0,i)), h("u",{text:disp(w.slice(i,i+u.length))}), disp(w.slice(i+u.length)));
+  return s;
+}
+function reveal(){
+  const R = S.run; if(!R || R.phase!=="wait" || R.cur.id!=="s4") return;
+  W.feedback(h("div",{class:"fbwrap"}, wordNode(R.cur.trials[R.cur.i].item, null)));
+}
+function answer(val){
+  const R = S.run; if(!R || !R.cur || !R.cur.trials) return;
+  const c = R.cur, t = c.trials[c.i];
+  if(R.phase!=="stim" && R.phase!=="wait") return;
+  if((c.id==="s3" || c.id==="s4") && R.phase!=="wait") return;
+  if(c.id==="s3" && !t.opts[val]) return;
+  const now = performance.now();
+  if(R.phase==="stim" && t.on) t.shown = Math.round(now - t.on);
+  R.token++; R.phase = "fb"; R.onSpace = null;
+  t.rt = t.on ? Math.round(now - t.on) : null;
+  let ok;
+  if(c.id==="s1" || c.id==="s2"){ t.resp = val ? "taip" : "ne"; ok = (val===t.tgt); }
+  else if(c.id==="s3"){ const o = t.opts[val]; t.resp = o.s; ok = o.type==="taikinys"; if(!ok) t.ft = o.type; }
+  else { t.resp = val ? "teisingai" : "neteisingai"; ok = !!val; }
+  t.ok = ok;
+  stairUpdate(c.st, ok);
+  feedback(t, ok).then(go=>{
+    if(!go) return;
+    c.i++;
+    if(c.i<c.trials.length) runTrial(); else stageEnd();
+  });
+}
+async function feedback(t, ok){
+  const R = S.run, c = R.cur, U = R.U, tk = R.token, alive = () => S.run===R && R.token===tk;
+  if(c.id==="s3") [...$("answers").children].forEach((b,i)=>{
+    const o = t.opts[i]; if(!o) return;
+    b.disabled = true;
+    if(o.type==="taikinys") b.classList.add("right"); else if(o.s===t.resp) b.classList.add("wrong");
+  });
+  if(c.id==="s4") [...$("answers").children].forEach(b=>{ b.disabled = true; });
+  let node;
+  if(ok) node = h("div",{class:"fbwrap"}, icon("ok","good"));
+  else {
+    let word, cap;
+    const u = disp(U.u);
+    if(c.id==="s1"){ word = wordNode(t.item, null); cap = t.tgt ? "Tai buvo "+q(u)+"." : "Čia "+q(disp(t.item))+", ne "+q(u)+"."; }
+    else if(c.id==="s2"){ word = wordNode(t.item, t.tgt ? U.u : null); cap = t.tgt ? "Čia yra "+q(u)+"." : "Čia "+q(u)+" nėra."; }
+    else { word = wordNode(t.item, null); cap = "Buvo šis žodis."; }
+    node = h("div",{class:"fbwrap"}, icon("bad","poor"), word, h("p",{class:"cap", text:cap}));
+  }
+  W.feedback(node);
+  await sleep(ok ? 380 : 1600); if(!alive()) return false;
+  W.clear();
+  await sleep(240);
+  return alive();
+}
+function median(a){ if(!a.length) return null; const s=a.slice().sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : Math.round((s[m-1]+s[m])/2); }
+function errSummary(id, tr){
+  const bad = tr.filter(t=>t.ok===false), cnt = f => bad.filter(f).length;
+  if(id==="s1") return [["taikinys praleistas",cnt(t=>t.tgt)],["priimta sukeista tvarka",cnt(t=>!t.tgt&&t.ft==="tvarka")],["priimta kita raidė",cnt(t=>!t.tgt&&t.ft==="raidė")]];
+  if(id==="s2") return [["nepastebėta žodžio pradžioje",cnt(t=>t.tgt&&t.pos==="pradžia")],["nepastebėta viduryje",cnt(t=>t.tgt&&t.pos==="vidurys")],["nepastebėta gale",cnt(t=>t.tgt&&t.pos==="galas")],
+    ["priimta sukeista tvarka",cnt(t=>!t.tgt&&t.ft==="tvarka")],["priimta kita raidė",cnt(t=>!t.tgt&&t.ft==="raidė")],["priimtas kitas žodis",cnt(t=>!t.tgt&&t.ft==="kita")]];
+  if(id==="s3") return [["pasirinkta kita galūnė",cnt(t=>t.ft==="galūnė")],["pasirinkta sukeista tvarka",cnt(t=>t.ft==="tvarka")],["pasirinkta kita raidė",cnt(t=>t.ft==="raidė")]];
+  return [["neperskaityta",bad.length]];
+}
+function stageSummary(c){
+  const tr = c.trials.filter(t=>t.ok!=null), n = tr.length, okN = tr.filter(t=>t.ok).length;
+  const k = Math.max(1, Math.min(6, Math.floor(n/2))), last = tr.slice(-k).map(t=>t.pl);
+  return {id:c.id, n, ok:okN, acc: n ? Math.round(100*okN/n) : 0, pl:1, part: n<c.trials.length ? 1 : 0,
+    startT: n ? tr[0].pl : null,
+    finalT: n ? Math.round(last.reduce((a,b)=>a+b,0)/last.length) : null,
+    medRT: c.id==="s4" ? null : median(tr.filter(t=>t.ok && t.rt!=null).map(t=>t.rt)),
+    errs: errSummary(c.id, tr),
+    trials: tr.map((t,i)=>({n:i+1, item:t.item, tgt:t.tgt?1:0, ft:t.ft||"", pos:t.pos||"", pl:t.pl, T:t.T, shown:t.shown==null?"":t.shown, resp:t.resp, ok:t.ok?1:0, rt:t.rt==null?"":t.rt}))};
+}
+function upsert(ses){
+  const i = S.sessions.findIndex(s=>s.id===ses.id);
+  if(i>=0) S.sessions[i] = ses; else S.sessions.unshift(ses);
+  S.sessions = S.sessions.slice(0,60);
+  store.set("rv.sessions", S.sessions);
+}
+function stageEnd(){
+  const R = S.run, c = R.cur, sum = stageSummary(c);
+  R.session.stages.push(sum); upsert(R.session);
+  const k = memKey(R.U, c.id); if(k && sum.finalT){ S.mem[k] = sum.finalT; store.set("rv.PL", S.mem); }
+  R.phase = "end";
+  const last = R.si===R.list.length-1, nextId = last ? null : R.list[R.si+1];
+  S.resume = nextId ? {unit:keyOf(R.U), code:R.session.code, next:nextId} : null;   /* survives a closed tab */
+  store.set("rv.resume", S.resume);
+  setCard(h("h2",{text:"Etapas baigtas"}),
+    h("p",{class:"bigline"}, "Teisingai ", h("b",{class:"num", text:sum.ok+" iš "+sum.n})),
+    h("p",{class:"bigline"}, "Rodymo laikas ", h("b",{class:"num", text:sum.finalT+" ms raidei"}), h("span",{class:"note", text:" (pradėta nuo "+sum.startT+" ms)"})),
+    h("div",{class:"choice"},
+      h("button",{class:"btn primary big", type:"button", onclick:goNext, text: last ? "Rodyti rezultatus" : "Toliau"}),
+      last ? null : h("button",{class:"btn mid", type:"button", onclick:exitRun, text:"Baigti šiam kartui"})),
+    h("p",{class:"note",text: last ? "arba tarpo klavišas" : "Toliau: "+stageNo(nextId)+" etapas, "+q(stageName(nextId))+". Tarpo klavišas tęsia."}));
+  R.onSpace = goNext;
+}
+function goNext(){ const R = S.run; if(!R || R.phase!=="end") return; R.phase = "between"; R.onSpace = null; nextStage(); }
+
+/* sentences */
+function introSentences(){
+  const R = S.run; R.phase = "sintro";
+  setCard(h("h2",{text:"Sakiniai"}),
+    h("p",{text:"Perskaityk sakinius balsu. Spausk „Pradedu“, o kai baigsi, spausk „Baigiau“."}),
+    h("div",{class:"readbox", id:"readBox"}, h("p",{class:"note", text:"Sakiniai pasirodys paspaudus „Pradedu“."})),
+    h("button",{class:"btn primary big", type:"button", id:"readBtn", onclick:readToggle, text:"Pradedu"}),
+    h("div",{id:"readRes", class:"block"}, minorLinks()));
+  R.onSpace = readToggle;
+}
+function readToggle(){
+  const R = S.run; if(!R) return;
+  if(R.phase==="sintro"){
+    R.phase = "sread";
+    const box = $("readBox");
+    box.style.setProperty("--ls", SPACING[S.set.spacing]+"em");
+    box.replaceChildren(...R.U.sent.map(s=>h("p",{class:"sent", text:s})));
+    $("readBtn").textContent = "Baigiau";
+    $("readRes").replaceChildren();
+    blurActive();
+    R.cur.t0 = performance.now();
+  } else if(R.phase==="sread"){
+    const ms = Math.round(performance.now() - R.cur.t0);
+    if(ms<400) return;
+    R.phase = "sdone"; R.onSpace = null;
+    const words = R.U.sent.join(" ").split(/\s+/).filter(w=>/[a-ząčęėįšųūž]/i.test(w)).length;
+    R.cur.res = {id:"s5", words, ms, wpm:Math.round(words/(ms/60000)), errors:0};
+    const r = R.cur.res, out = h("output",{class:"num", id:"errOut", text:"0"});
+    const step = d => { r.errors = Math.max(0, r.errors+d); out.textContent = String(r.errors); };
+    $("readBtn").remove();
+    $("readRes").replaceChildren(
+      h("p",{class:"bigline"}, h("b",{class:"num", text:fmtS(r.ms)}), ", tai ", h("b",{class:"num", text:r.wpm+" ž./min"})),
+      h("div",{class:"stepper"}, h("span",{text:"Klaidų skaičius"}),
+        h("button",{class:"btn small", type:"button", "aria-label":"Viena klaida mažiau", onclick:()=>step(-1), text:"−"}), out,
+        h("button",{class:"btn small", type:"button", "aria-label":"Viena klaida daugiau", onclick:()=>step(1), text:"+"})),
+      h("button",{class:"btn primary big", type:"button", onclick:sentDone, text:"Rodyti rezultatus"}));
+  }
+}
+function sentDone(){ const R = S.run; if(!R || R.phase!=="sdone") return; R.phase = "between"; R.session.stages.push(R.cur.res); nextStage(); }
+
+/* leaving early keeps what is done and remembers where to pick up */
+function exitRun(){
+  const R = S.run; if(!R) return;
+  const stageDone = R.phase==="end" || R.phase==="between";
+  const i = stageDone ? R.si+1 : R.si;
+  let next = i<R.list.length ? R.list[i] : null;
+  R.token++;
+  const c = R.cur;
+  if(!stageDone && c){
+    if(c.trials && c.trials.filter(t=>t.ok!=null).length>=4){
+      const sum = stageSummary(c);
+      R.session.stages.push(sum);
+      const k = memKey(R.U, c.id);
+      if(k && sum.n>=8 && sum.finalT){ S.mem[k] = sum.finalT; store.set("rv.PL", S.mem); }
+    }
+    if(c.id==="s5" && c.res){ R.session.stages.push(c.res); next = null; }
+  }
+  finish(next);
+}
+function finish(next){
+  const R = S.run; if(!R) return;
+  S.run = null;
+  const ses = R.session;
+  /* left before doing anything in a cycle started from the beginning: nothing changes */
+  if(!ses.stages.length && !R.from && next===R.list[0]){ show("home"); return; }
+  S.resume = next ? {unit:keyOf(R.U), code:ses.code, next} : null;
+  store.set("rv.resume", S.resume);
+  if(!ses.stages.length){ show("home"); return; }
+  upsert(ses);
+  renderDone(ses); show("done");
+}
+
+/* ---------- results ---------- */
+const tUnit = st => st.pl ? " ms raidei" : " ms";
+function trace(trials){
+  const NS = "http://www.w3.org/2000/svg", w = 150, hh = 36, p = 5;
+  const svg = document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 "+w+" "+hh); svg.setAttribute("width",w); svg.setAttribute("height",hh); svg.setAttribute("class","trace");
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label","Rodymo laiko kaita per etapą");
+  const Ts = trials.map(t=>t.pl || t.T); if(!Ts.length) return svg;
+  const lo = Math.log(Math.min(...Ts)), hi = Math.log(Math.max(...Ts));
+  const x = i => p + (w-2*p)*(Ts.length>1 ? i/(Ts.length-1) : 0.5);
+  const y = T => hi===lo ? hh/2 : p + (hh-2*p)*(1-(Math.log(T)-lo)/(hi-lo));
+  const line = document.createElementNS(NS,"polyline");
+  line.setAttribute("points", Ts.map((T,i)=>x(i).toFixed(1)+","+y(T).toFixed(1)).join(" "));
+  line.setAttribute("fill","none"); line.setAttribute("stroke","#2F5F8A"); line.setAttribute("stroke-width","2"); line.setAttribute("stroke-linejoin","round");
+  svg.append(line);
+  trials.forEach((t,i)=>{
+    const c = document.createElementNS(NS,"circle");
+    c.setAttribute("cx",x(i).toFixed(1)); c.setAttribute("cy",y(Ts[i]).toFixed(1)); c.setAttribute("r", t.ok ? 1.8 : 3.2);
+    c.setAttribute("fill", t.ok ? "#2F5F8A" : "#B4442E");
+    svg.append(c);
+  });
+  return svg;
+}
+function resultTable(ses){
+  const rows = ses.stages.map(st=>{
+    if(st.id==="s5") return h("tr",null, h("td",{text:"Sakiniai"}), h("td",{class:"t num", text:"žodžių: "+st.words}),
+      h("td",{class:"t num", text:fmtS(st.ms)+", "+st.wpm+" ž./min"}), h("td",{text:"–"}), h("td",{text:"klaidų: "+st.errors}));
+    const errs = st.errs.filter(e=>e[1]>0).map(e=>e[0]+": "+e[1]).join("; ");
+    return h("tr",null, h("td",{text:stageName(st.id)+(st.part ? " (nebaigtas)" : "")}),
+      h("td",{class:"t num", text:st.ok+" iš "+st.n+" ("+st.acc+" %)"}),
+      h("td",{class:"t num"}, st.startT+" → "+st.finalT+tUnit(st), trace(st.trials)),
+      h("td",{class:"t num", text: st.medRT==null ? "–" : st.medRT+" ms"}),
+      h("td",{text: errs || "klaidų nebuvo"}));
+  });
+  return h("div",{class:"tablewrap"}, h("table",{class:"res"},
+    h("thead",null, h("tr",null, ["Etapas","Teisingai","Rodymo laikas","Atsakymo laikas","Klaidos"].map(t=>h("th",{scope:"col", text:t})))),
+    h("tbody",null, rows)));
+}
+function exportButtons(sessions){
+  const box = h("div",{class:"copybox", hidden:true});
+  const manual = txt => {
+    const ta = h("textarea",{readonly:true}); ta.value = txt;
+    box.replaceChildren(h("p",{class:"note", text:"Automatiškai nukopijuoti nepavyko. Pažymėkite tekstą ir nukopijuokite jį patys."}), ta);
+    box.hidden = false; ta.focus(); ta.select();
+  };
+  const copy = async (txt, okMsg) => { try{ await navigator.clipboard.writeText(txt); toast(okMsg); }catch(e){ manual(txt); } };
+  const dl = h("button",{class:"btn", type:"button", "data-dl":"", hidden:!DL, onclick:()=>saveCsv(sessions), text:"Atsisiųsti CSV"});
+  return [h("div",{class:"actions"},
+    h("button",{class:"btn", type:"button", onclick:()=>copy(toTSV(summaryRows(sessions)), "Suvestinė nukopijuota. Įklijuokite į skaičiuoklę."), text:"Kopijuoti suvestinę"}),
+    h("button",{class:"btn", type:"button", onclick:()=>copy(toTSV(trialRows(sessions)), "Visi bandymai nukopijuoti."), text:"Kopijuoti visus bandymus"}),
+    dl), box];
+}
+function renderDone(ses){
+  const U = curUnit(), next = resumeFor(U);
+  $("doneSheet").replaceChildren(
+    h("div",{class:"headline"}, h("h2",{text: next ? "Šiam kartui užtenka" : "Ciklas baigtas"}), h("span",{class:"pill "+TYPES[U.type].cls, text:disp(ses.unit)}),
+      ses.code ? h("span",{class:"note", text:"Kodas: "+ses.code}) : null),
+    resultTable(ses),
+    h("p",{class:"note", text:"Rodymo laikas: nuo pirmo bandymo iki paskutinių bandymų vidurkio, skaičiuojant vienai raidei. Kreivėje raudoni taškai žymi klaidas. Atsakymo laikas yra teisingų atsakymų mediana."}),
+    h("div",{class:"actions"},
+      next ? h("button",{class:"btn primary", type:"button", onclick:()=>startRun(next), text:"Tęsti nuo "+stageNo(next)+" etapo"}) : null,
+      h("button",{class:"btn"+(next ? "" : " primary"), type:"button", onclick:()=>startRun(), text:"Kartoti "+q(disp(ses.unit))+" nuo pradžių"}),
+      h("button",{class:"btn", type:"button", onclick:()=>show("home"), text:"Kitas vienetas"})),
+    ...exportButtons([ses]));
+}
+function renderHist(){
+  const sheet = $("histSheet");
+  if(!S.sessions.length){ sheet.replaceChildren(h("p",{text:"Dar nėra atliktų ciklų. Pasirinkite vienetą ir spauskite „Pradėti“."})); return; }
+  const cell = (ses,id) => { const st = ses.stages.find(s=>s.id===id); if(!st) return "–"; return id==="s5" ? st.wpm+" ž./min" : st.acc+" %, "+st.finalT+(st.pl ? " ms/r." : " ms"); };
+  const confirmBar = h("div",{class:"confirm", hidden:true}, h("span",{text:"Ištrinti visus rezultatus iš šios naršyklės?"}),
+    h("button",{class:"btn small", type:"button", onclick:()=>{ S.sessions = []; store.set("rv.sessions", []); renderHist(); }, text:"Taip, ištrinti"}),
+    h("button",{class:"btn small primary", type:"button", onclick:()=>{ confirmBar.hidden = true; }, text:"Palikti"}));
+  sheet.replaceChildren(
+    h("div",{class:"tablewrap"}, h("table",{class:"res"},
+      h("thead",null, h("tr",null, ["Data","Kodas","Vienetas"].concat(STAGES.map((s,i)=>(i+1)+". "+s.name)).map(t=>h("th",{scope:"col", text:t})))),
+      h("tbody",null, S.sessions.map(ses=>h("tr",null, h("td",{class:"t num", text:ses.date}), h("td",{text:ses.code||"–"}), h("td",{text:ses.unit}),
+        STAGES.map(s=>h("td",{class:"t num", text:cell(ses,s.id)}))))))),
+    h("p",{class:"note", text:"Langeliuose: teisingų atsakymų dalis ir rodymo laikas etapo pabaigoje. „ms/r.“ reiškia milisekundes vienai raidei; ankstesnės versijos rezultatai pateikti milisekundėmis visam žodžiui. Rezultatai saugomi tik šioje naršyklėje."}),
+    ...exportButtons(S.sessions),
+    h("div",{class:"actions"}, h("button",{class:"link", type:"button", onclick:()=>{ confirmBar.hidden = false; }, text:"Ištrinti rezultatus"})),
+    confirmBar);
+}
+function summaryRows(list){
+  const rows = [["Data","Kodas","Vienetas","Etapas","Bandymų","Teisingai, %","Laiko matas","Rodymo laikas pradžioje","Rodymo laikas pabaigoje","Atsakymo laiko mediana, ms","Pastabos"]];
+  list.forEach(s=>s.stages.forEach(st=>{
+    if(st.id==="s5") rows.push([s.date,s.code,s.unit,"Sakiniai",st.words,"","","","","", fmtS(st.ms)+"; "+st.wpm+" ž./min; klaidų "+st.errors]);
+    else rows.push([s.date,s.code,s.unit,stageName(st.id),st.n,st.acc,st.pl ? "ms raidei" : "ms žodžiui",st.startT,st.finalT,st.medRT==null?"":st.medRT,
+      (st.part ? "etapas nebaigtas; " : "")+st.errs.filter(e=>e[1]>0).map(e=>e[0]+": "+e[1]).join("; ")]);
+  }));
+  return rows;
+}
+function trialRows(list){
+  const rows = [["Ciklas","Data","Kodas","Vienetas","Etapas","Bandymas","Rodyta","Raidžių","Taikinys","Trikdžio tipas","Vieneto vieta","Laikas raidei, ms","Rodymo laikas, ms","Tikras rodymo laikas, ms","Atsakymas","Teisingai","Atsakymo laikas, ms"]];
+  list.forEach(s=>s.stages.forEach(st=>{
+    if(st.id==="s5") return;
+    st.trials.forEach(t=>rows.push([s.id,s.date,s.code,s.unit,stageName(st.id),t.n,t.item,[...t.item].length,t.tgt,t.ft,t.pos,t.pl==null?"":t.pl,t.T,t.shown,t.resp,t.ok,t.rt]));
+  }));
+  return rows;
+}
+const toTSV = rows => rows.map(r=>r.map(v=>String(v==null?"":v).replace(/[\t\n]/g," ")).join("\t")).join("\n");
+const toCSV = rows => rows.map(r=>r.map(v=>{ v = String(v==null?"":v); return /[";\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }).join(";")).join("\r\n");
+let DL = null;
+async function saveCsv(list){
+  if(!DL) return;
+  try{ await DL.save({filename:"rask-vieneta-bandymai.csv", data:"﻿"+toCSV(trialRows(list))}); toast("Failas išsaugotas."); }
+  catch(err){ if(err && err.code==="declined") return; toast("Išsaugoti nepavyko. Naudokite mygtuką „Kopijuoti“."); }
+}
+(async function(){
+  try{ if(window.claude && typeof window.claude.use==="function") DL = await window.claude.use("downloads"); }catch(e){ DL = null; }
+  if(DL) document.querySelectorAll("[data-dl]").forEach(b=>{ b.hidden = false; });
+})();
+
+/* ---------- wiring ---------- */
+$("btnStart").addEventListener("click", ()=>startRun());
+$("btnResume").addEventListener("click", ()=>{ const n = resumeFor(curUnit()); if(n) startRun(n); });
+$("btnDemo").addEventListener("click", demo);
+$("btnHist").addEventListener("click", ()=>{ renderHist(); show("hist"); });
+$("btnHistBack").addEventListener("click", ()=>show("home"));
+$("btnSaveCustom").addEventListener("click", saveCustom);
+$("btnCancelCustom").addEventListener("click", ()=>{ $("customPanel").hidden = true; renderHome(); });
+$("pl").addEventListener("input", e=>{ S.set.pl = +e.target.value; $("plout").textContent = S.set.pl+" ms raidei"; saveSet(); restHero(); });
+$("wl").addEventListener("change", e=>{ S.set.wl = +e.target.value; saveSet(); });
+$("spacing").addEventListener("change", e=>{ S.set.spacing = +e.target.value; saveSet(); restHero(); });
+$("upper").addEventListener("change", e=>{ S.set.upper = e.target.value==="1"; saveSet(); renderHome(); restHero(); });
+$("len").addEventListener("change", e=>{ S.set.len = +e.target.value; saveSet(); });
+$("mask").addEventListener("change", e=>{ S.set.mask = e.target.checked; saveSet(); });
+$("code").addEventListener("input", e=>{ S.set.code = e.target.value.trim(); saveSet(); renderResume(); });
+$("btnExit").addEventListener("click", exitRun);
+
+document.addEventListener("keydown", e=>{
+  if(capture){ captureKey(e); return; }
+  if(S.view!=="run" || !S.run) return;
+  if(e.target && e.target.matches && e.target.matches("input,textarea,select")) return;
+  const R = S.run, k = e.key, K = S.set.keys;
+  if(k==="Escape"){ e.preventDefault(); exitRun(); return; }
+  if(e.ctrlKey || e.metaKey || e.altKey) return;          /* browser shortcuts stay untouched */
+  if(k===" " || k==="Spacebar" || k==="Enter"){
+    e.preventDefault();
+    if(!e.repeat && R.onSpace) R.onSpace();
+    return;
+  }
+  if(R.cur && R.cur.id==="s3"){
+    const d = digitOf(e);
+    if(d){ e.preventDefault(); if(!e.repeat) answer(d-1); }
+    return;
+  }
+  if(isKey(e, K.yes)){ e.preventDefault(); if(!e.repeat) answer(true); }
+  else if(isKey(e, K.no)){ e.preventDefault(); if(!e.repeat) answer(false); }
+});
+/* a click anywhere else calls off the wait for a key */
+document.addEventListener("pointerdown", e=>{
+  if(capture && !(e.target && e.target.closest && e.target.closest("[data-key]"))) stopCapture();
+});
+/* a focused button would otherwise also fire on the space key's release */
+document.addEventListener("keyup", e=>{
+  const space = e.key===" " || e.key==="Spacebar";
+  if(space && e.target && e.target.tagName==="BUTTON" && ((S.view==="run" && S.run) || capture)) e.preventDefault();
+});
+let rz = 0;
+window.addEventListener("resize", ()=>{
+  clearTimeout(rz);
+  rz = setTimeout(()=>{
+    if(S.view==="home") restHero();
+    else if(S.view==="run" && S.run && S.run.cur && S.run.cur.trials && !$("trialUI").hidden){
+      const c = S.run.cur, maxLen = stageMaxLen(c), fs = fitFont($("win"), maxLen, c.id==="s1" ? 104 : 84);
+      W.font(fs);
+      $("answers").style.setProperty("--ofs", optFont(fs, maxLen)+"px");
+    }
+  }, 150);
+});
+
+/* ---------- boot ---------- */
+renderHome(); restHero();
+fontsReady().then(()=>{
+  if(S.view!=="home") return;
+  restHero();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(()=>{ if(S.view==="home" && !S.run && !capture) demo(); }, 1200);
+});
+})();
+</script>
+</body>
+</html>
