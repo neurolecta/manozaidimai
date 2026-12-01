@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taškiukas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Išdėstymas: kairėje didelė rašymo scena su dviem mygtukais, dešinėje specialisto nustatymai. */
+:root{
+  --bg:#DFE0E2; --surface:#F3F3F4; --paper:#E9EAEC; --ink:#111214; --muted:#55595F; --line:#C6C8CC;
+  --accent:#0E6B7A; --on-accent:#FFFFFF; --dot:#0B0B0C; --guide:#8C9198; --ok:#1B7F4B; --bad:#B4372B;
+  --font:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;   /* viena tema: šviesiai pilkas fonas, juodas raštas */
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:1180px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--ink);position:relative;flex:none}
+.logo::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--surface);right:8px;top:9px;box-shadow:-7px 6px 0 -3px var(--surface),-12px 11px 0 -4.5px var(--surface)}
+h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.score{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.pill{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-variant-numeric:tabular-nums}
+.pill b{font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
+@media (max-width:920px){.layout{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.stage-card{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.steps{list-style:none;display:flex;gap:6px;margin:0;padding:0;flex-wrap:wrap}
+.steps li{padding:5px 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);border:1px solid var(--line)}
+.steps li.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.stage{position:relative;height:clamp(280px,54vh,520px);background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage.writing #cv{cursor:crosshair}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.badge{position:absolute;right:14px;top:14px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none}
+.badge.ok{background:var(--ok)} .badge.bad{background:var(--bad)}
+.badge svg{width:26px;height:26px}
+.badge.ok .x,.badge.bad .v{display:none}
+.recTag{position:absolute;left:14px;top:12px;display:flex;align-items:baseline;gap:12px;pointer-events:none}
+.recTag b{font-size:44px;font-weight:600;line-height:1;color:var(--accent)}
+.recTag span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:var(--paper)}
+.overlay[hidden]{display:none}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.overlay .big{font-size:22px;font-weight:600;text-wrap:balance}
+.overlay .sub{color:var(--muted);max-width:44ch}
+.overlay .count{font-size:54px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;height:100%}
+.choices button{background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:0;min-height:0;overflow:hidden}
+.choices button:hover{border-color:var(--accent)}
+.choices canvas{width:100%;height:100%;display:block}
+.msg{margin:0;min-height:1.45em;font-weight:500}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 18px;font-weight:600;min-height:46px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.big{flex:1;min-height:58px;font-size:17px}
+.btn.start{min-height:58px;font-size:18px;padding:12px 44px}
+.btn.small{padding:8px 13px;min-height:38px;font-weight:500;font-size:13.5px}
+.panel{padding:6px 16px 16px;display:flex;flex-direction:column}
+.panel details{border-bottom:1px solid var(--line);padding:10px 0}
+.panel details:last-child{border-bottom:0}
+.panel summary{font-weight:600;cursor:pointer;padding:4px 0;list-style-position:inside}
+.group{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lab{font-size:13px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.field .val{color:var(--accent);font-variant-numeric:tabular-nums}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.seg.two{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 6px;font-size:13px;font-weight:500;color:var(--muted);min-height:38px}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-4px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px}
+.check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.grid button,.chips button{border:1px solid var(--line);background:transparent;border-radius:9px;min-height:36px;font-weight:500;color:var(--muted)}
+.grid button.on,.chips button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.grid.rec button.on,.chips.rec button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{padding:0 11px;font-size:13.5px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row input[type=text]{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:9px 12px;font:inherit}
+textarea{width:100%;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:10px;padding:8px;font:12px ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div><h1>Taškiukas</h1><p>Raidės pavidalas įsimenamas per rašymo judesį</p></div>
+    </div>
+    <div class="score" id="score"></div>
+  </header>
+
+  <main class="layout">
+    <section class="card stage-card">
+      <ol class="steps" id="steps">
+        <li data-s="watch">1 · Stebėk</li>
+        <li data-s="respond">2 · <span id="stepRespond">Parašyk</span></li>
+        <li data-s="feedback">3 · Palygink</li>
+      </ol>
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="Rašymo laukas"></canvas>
+        <div class="recTag" id="recTag" hidden><b id="recWhat"></b><span id="recProg"></span></div>
+        <div class="badge ok" id="badge" hidden aria-hidden="true">
+          <svg class="v" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          <svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="overlay" id="overlay"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn big" id="btnRepeat" hidden>Pakartoti</button>
+        <button class="btn big primary" id="btnNext" hidden>Kitas</button>
+        <button class="btn" id="btnRecBack" hidden>Atgal</button>
+        <button class="btn" id="btnRecSkip" hidden>Praleisti</button>
+        <button class="btn primary" id="btnRecDone" hidden>Baigti įrašymą</button>
+      </div>
+    </section>
+
+    <aside class="card panel" aria-label="Nustatymai">
+      <details open>
+        <summary>Kas rodoma</summary>
+        <div class="group">
+          <div class="seg" data-key="content"></div>
+          <div class="field"><span class="lab">Raštas</span><div class="seg two" data-key="set"></div></div>
+          <div class="field"><span class="lab">Rodymo būdas</span><div class="seg" data-key="display"></div>
+            <p class="hint">Statinis vaizdas rodomas tiek pat laiko, kiek truktų rašymas. Jis skirtas palyginti, ar judesys vaikui tikrai padeda.</p></div>
+          <div class="field" id="fBoundary"><span class="lab">Raidžių ribos žodyje</span><div class="seg" data-key="boundary"></div>
+            <p class="hint" id="boundaryHint"></p></div>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Tempas ir sunkumas</summary>
+        <div class="group">
+          <div class="field">
+            <label for="speed">Taškiuko greitis <span class="val" id="speedVal"></span></label>
+            <input type="range" id="speed" min="1" max="10" step="1">
+            <div class="ends"><span>ramus</span><span>labai greitas</span></div>
+          </div>
+          <div class="field">
+            <label for="tail">Uodegėlės ilgis <span class="val" id="tailVal"></span></label>
+            <input type="range" id="tail" min="0" max="100" step="5">
+            <label class="check"><input type="checkbox" id="auto"><span>Trumpinti automatiškai: po dviejų atpažintų atsakymų iš pirmo karto trumpėja, po klaidos ilgėja</span></label>
+          </div>
+          <div class="field"><span class="lab">Laukimas, kol vaikas baigs rašyti</span><div class="seg" data-key="wait"></div>
+            <p class="hint">Tiek laiko nepalietus ekrano programa pati parodo atsakymą.</p></div>
+          <div class="field"><span class="lab">Kiek laiko rodomas atsakymas</span><div class="seg" data-key="show"></div>
+            <p class="hint">Paspaudus „Kitas“ atsakymas rodomas perpus trumpiau.</p></div>
+          <div class="field"><span class="lab">Pauzė prieš atsakymą</span><div class="seg" data-key="delay"></div></div>
+          <div class="field"><span class="lab">Atsakymo būdas</span><div class="seg" data-key="answer"></div></div>
+          <label class="check"><input type="checkbox" id="lines"><span>Rodyti rašymo linijas</span></label>
+        </div>
+      </details>
+
+      <details>
+        <summary id="poolTitle">Treniruojamos raidės</summary>
+        <div class="group">
+          <div id="lettersPool">
+            <div class="grid" id="grid"></div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn small" id="allOn">Visos</button>
+              <button class="btn small" id="allOff">Nė viena</button>
+            </div>
+          </div>
+          <div id="wordsPool" hidden>
+            <div class="chips" id="chips"></div>
+            <form class="row" id="wordForm" style="margin-top:8px">
+              <input type="text" id="wordInput" maxlength="10" autocomplete="off" placeholder="Pridėti savo žodį" aria-label="Pridėti savo žodį">
+              <button class="btn small" type="submit">Pridėti</button>
+            </form>
+          </div>
+          <p class="hint">Pažymėtos rodomos atsitiktine tvarka. Jei nepažymėta nė viena, rodomos visos.</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Savas raštas</summary>
+        <div class="group">
+          <p class="hint">Parašykite raides ar žodžius ekrane taip, kaip jų mokote. Taškiukas nuo tada juos rašys jūsų ranka: jūsų formomis, jungimais ir atkėlimais. Spausti nieko nereikia, po trumpos pauzės programa pati pereina prie kito.</p>
+          <div class="row">
+            <button class="btn small" id="btnRecL">Įrašyti raides</button>
+            <button class="btn small" id="btnRecW">Įrašyti žodžius</button>
+          </div>
+          <div class="field"><span class="lab"><span id="recLTitle"></span> <span class="val" id="recLCount"></span></span><div class="grid rec" id="recGrid"></div></div>
+          <div class="field"><span class="lab"><span id="recWTitle"></span> <span class="val" id="recWCount"></span></span><div class="chips rec" id="recChips"></div></div>
+          <p class="hint">Spalvotos jau įrašytos. Spustelėjus raidę ar žodį, įrašymas prasideda nuo jo.</p>
+          <div class="field">
+            <label for="recCode">Įrašų kodas</label>
+            <textarea id="recCode" rows="3" spellcheck="false" placeholder="Čia atsiras jūsų įrašų kodas"></textarea>
+            <div class="row">
+              <button class="btn small" id="recCopy">Kopijuoti kodą</button>
+              <button class="btn small" id="recLoad">Įkelti įklijuotą kodą</button>
+              <button class="btn small" id="recReset">Ištrinti mano įrašus</button>
+            </div>
+            <p class="hint">Įrašai lieka tik šiame įrenginyje. Kodą galima įklijuoti kitame įrenginyje arba atsiųsti pokalbyje, kad raštas būtų įdėtas visiems.</p>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Užsiėmimo suvestinė</summary>
+        <div class="group">
+          <div id="summary"></div>
+          <div class="row"><button class="btn small" id="copySum">Kopijuoti suvestinę</button><button class="btn small" id="resetSum">Pradėti iš naujo</button></div>
+          <p class="hint">„Atpažinta“ reiškia, kad programa vaiko raštą palaikė teisinga raide arba vaikas pasirinko teisingą variantą. Ranka rašytų žodžių programa nevertina. Suvestinė laikoma tik tol, kol atidarytas šis puslapis.</p>
+        </div>
+      </details>
+    </aside>
+  </main>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================
+   RAIDŽIŲ VARIKLIS
+   Koordinatės: y = 0 bazinė linija, y = -1 mažųjų raidžių aukštis,
+   y = -2 didžiųjų raidžių / kotelių viršus, y = +1 apatinių kilpų linija.
+   Kiekvienas štrichas užrašytas rašymo tvarka ir kryptimi.
+   ========================================================================== */
+const D2R = Math.PI / 180;
+const ALPHABET = ['a','ą','b','c','č','d','e','ę','ė','f','g','h','i','į','y','j',
+                  'k','l','m','n','o','p','r','s','š','t','u','ų','ū','v','z','ž'];
+
+function arc(cx, cy, rx, ry, a0, a1) {
+  const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / 6)), o = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (a0 + (a1 - a0) * i / n) * D2R;
+    o.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+  }
+  return o;
+}
+function flat(parts) {
+  const o = [];
+  for (const p of parts) {
+    if (typeof p[0] === 'number') o.push(p); else for (const q of p) o.push(q);
+  }
+  return o;
+}
+const poly = (...parts) => ({ p: flat(parts), cr: false });   // laužtė ir lankai
+const cr = (...pts) => ({ p: pts, cr: true });                // glotni kreivė per taškus
+
+const mark = {
+  caron:  (x, y) => poly([x - 0.2, y - 0.26], [x, y], [x + 0.2, y - 0.26]),
+  dot:    (x, y) => poly([x - 0.012, y - 0.012], [x + 0.012, y + 0.012]),
+  macron: (x, y) => poly([x - 0.26, y], [x + 0.26, y]),
+  ogonek: (x, y) => cr([x, y], [x - 0.15, y + 0.17], [x - 0.12, y + 0.36], [x + 0.12, y + 0.4])
+};
+
+/* ---------- Spausdintinės didžiosios ---------- */
+const PU = {
+  a: { w: 1.3, s: [poly([0.65, -2], [0, 0]), poly([0.65, -2], [1.3, 0]), poly([0.28, -0.7], [1.02, -0.7])] },
+  b: { w: 1.1, s: [poly([0, -2], [0, 0]), poly([0, -2], [0.55, -2], arc(0.55, -1.52, 0.45, 0.48, -90, 90), [0, -1.04], [0.6, -1.04], arc(0.6, -0.52, 0.5, 0.52, -90, 90), [0, 0])] },
+  c: { w: 1.4, s: [poly(arc(0.78, -1, 0.78, 1, -48, -312))] },
+  d: { w: 1.25, s: [poly([0, -2], [0, 0]), poly([0, -2], [0.4, -2], arc(0.4, -1, 0.85, 1, -90, 90), [0, 0])] },
+  e: { w: 1.0, s: [poly([0, -2], [0, 0]), poly([0, -2], [1, -2]), poly([0, -1.04], [0.85, -1.04]), poly([0, 0], [1, 0])] },
+  f: { w: 1.0, s: [poly([0, -2], [0, 0]), poly([0, -2], [1, -2]), poly([0, -1.04], [0.85, -1.04])] },
+  g: { w: 1.6, s: [poly(arc(0.78, -1, 0.78, 1, -48, -360), [0.95, -1])] },
+  h: { w: 1.2, s: [poly([0, -2], [0, 0]), poly([1.2, -2], [1.2, 0]), poly([0, -1.04], [1.2, -1.04])] },
+  i: { w: 0.3, s: [poly([0.15, -2], [0.15, 0])] },
+  y: { w: 1.2, s: [poly([0, -2], [0.6, -1]), poly([1.2, -2], [0.6, -1], [0.6, 0])] },
+  j: { w: 0.8, s: [poly([0.75, -2], [0.75, -0.45], arc(0.4, -0.45, 0.35, 0.45, 0, 160))] },
+  k: { w: 1.2, s: [poly([0, -2], [0, 0]), poly([1.1, -2], [0, -0.85]), poly([0.38, -1.25], [1.2, 0])] },
+  l: { w: 1.0, s: [poly([0, -2], [0, 0], [0.95, 0])] },
+  m: { w: 1.6, s: [poly([0, -2], [0, 0]), poly([0, -2], [0.8, -0.35], [1.6, -2], [1.6, 0])] },
+  n: { w: 1.25, s: [poly([0, -2], [0, 0]), poly([0, -2], [1.25, 0]), poly([1.25, -2], [1.25, 0])] },
+  o: { w: 1.6, s: [poly(arc(0.8, -1, 0.8, 1, -90, -450))] },
+  p: { w: 1.05, s: [poly([0, -2], [0, 0]), poly([0, -2], [0.5, -2], arc(0.5, -1.48, 0.5, 0.52, -90, 90), [0, -0.96])] },
+  r: { w: 1.15, s: [poly([0, -2], [0, 0]), poly([0, -2], [0.5, -2], arc(0.5, -1.48, 0.5, 0.52, -90, 90), [0, -0.96]), poly([0.45, -0.96], [1.1, 0])] },
+  s: { w: 1.1, s: [poly(arc(0.55, -1.5, 0.52, 0.5, -25, -270), arc(0.55, -0.5, 0.55, 0.5, -90, 155))] },
+  t: { w: 1.3, s: [poly([0.65, -2], [0.65, 0]), poly([0, -2], [1.3, -2])] },
+  u: { w: 1.2, s: [poly([0, -2], [0, -0.6], arc(0.6, -0.6, 0.6, 0.6, 180, 0), [1.2, -2])] },
+  v: { w: 1.3, s: [poly([0, -2], [0.65, 0], [1.3, -2])] },
+  z: { w: 1.2, s: [poly([0, -2], [1.2, -2], [0, 0], [1.2, 0])] }
+};
+const PU_MARKS = {
+  'ą': ['a', mark.ogonek(1.3, 0)], 'č': ['c', mark.caron(0.8, -2.2)], 'ę': ['e', mark.ogonek(0.95, 0)],
+  'ė': ['e', mark.dot(0.5, -2.36)], 'į': ['i', mark.ogonek(0.15, 0)], 'š': ['s', mark.caron(0.55, -2.2)],
+  'ų': ['u', mark.ogonek(0.85, -0.04)], 'ū': ['u', mark.macron(0.6, -2.3)], 'ž': ['z', mark.caron(0.6, -2.2)]
+};
+
+/* ---------- Spausdintinės mažosios ---------- */
+const PL = {
+  a: { w: 0.9, s: [poly(arc(0.45, -0.5, 0.45, 0.5, 0, -360), [0.9, -1], [0.9, 0])] },
+  b: { w: 0.9, s: [poly([0, -2], [0, 0], [0, -0.5], arc(0.45, -0.5, 0.45, 0.5, 180, 540))] },
+  c: { w: 0.9, s: [poly(arc(0.45, -0.5, 0.45, 0.5, -45, -315))] },
+  d: { w: 0.9, s: [poly(arc(0.45, -0.5, 0.45, 0.5, 0, -360), [0.9, -2], [0.9, 0])] },
+  e: { w: 0.9, s: [poly([0.03, -0.5], [0.9, -0.5], arc(0.45, -0.5, 0.45, 0.5, 0, -310))] },
+  f: { w: 0.75, s: [poly(arc(0.5, -1.62, 0.25, 0.38, -10, -180), [0.25, 0]), poly([0, -1], [0.6, -1])] },
+  g: { w: 0.9, s: [poly(arc(0.45, -0.5, 0.45, 0.5, 0, -360), [0.9, -1], [0.9, 0.5], arc(0.45, 0.5, 0.45, 0.5, 0, 150))] },
+  h: { w: 0.8, s: [poly([0, -2], [0, 0], [0, -0.55], arc(0.4, -0.55, 0.4, 0.45, 180, 360), [0.8, 0])] },
+  i: { w: 0.3, s: [poly([0.15, -1], [0.15, 0]), mark.dot(0.15, -1.4)] },
+  y: { w: 0.9, s: [poly([0, -1], [0.45, 0]), poly([0.9, -1], [0.2, 0.95])] },
+  j: { w: 0.55, s: [poly([0.4, -1], [0.4, 0.5], arc(0.1, 0.5, 0.3, 0.5, 0, 130)), mark.dot(0.4, -1.4)] },
+  k: { w: 0.8, s: [poly([0, -2], [0, 0]), poly([0.72, -1], [0, -0.38]), poly([0.26, -0.6], [0.8, 0])] },
+  l: { w: 0.3, s: [poly([0.15, -2], [0.15, 0])] },
+  m: { w: 1.4, s: [poly([0, -1], [0, 0], [0, -0.6], arc(0.35, -0.6, 0.35, 0.4, 180, 360), [0.7, 0], [0.7, -0.6], arc(1.05, -0.6, 0.35, 0.4, 180, 360), [1.4, 0])] },
+  n: { w: 0.8, s: [poly([0, -1], [0, 0], [0, -0.58], arc(0.4, -0.58, 0.4, 0.42, 180, 360), [0.8, 0])] },
+  o: { w: 0.9, s: [poly(arc(0.45, -0.5, 0.45, 0.5, -90, -450))] },
+  p: { w: 0.9, s: [poly([0, -1], [0, 1], [0, -0.5], arc(0.45, -0.5, 0.45, 0.5, 180, 540))] },
+  r: { w: 0.62, s: [poly([0, -1], [0, 0], [0, -0.58], arc(0.4, -0.58, 0.4, 0.42, 180, 305))] },
+  s: { w: 0.7, s: [poly(arc(0.35, -0.75, 0.33, 0.25, -25, -270), arc(0.35, -0.25, 0.35, 0.25, -90, 155))] },
+  t: { w: 0.7, s: [poly([0.3, -1.7], [0.3, -0.3], arc(0.58, -0.3, 0.28, 0.3, 180, 45)), poly([0, -1], [0.7, -1])] },
+  u: { w: 0.8, s: [poly([0, -1], [0, -0.4], arc(0.4, -0.4, 0.4, 0.4, 180, 0), [0.8, -1], [0.8, 0])] },
+  v: { w: 0.9, s: [poly([0, -1], [0.45, 0], [0.9, -1])] },
+  z: { w: 0.8, s: [poly([0, -1], [0.8, -1], [0, 0], [0.8, 0])] }
+};
+const PL_MARKS = {
+  'ą': ['a', mark.ogonek(0.9, 0)], 'č': ['c', mark.caron(0.45, -1.24)], 'ę': ['e', mark.ogonek(0.62, -0.02)],
+  'ė': ['e', mark.dot(0.45, -1.4)], 'į': ['i', mark.ogonek(0.15, 0)], 'š': ['s', mark.caron(0.35, -1.24)],
+  'ų': ['u', mark.ogonek(0.8, 0)], 'ū': ['u', mark.macron(0.4, -1.36)], 'ž': ['z', mark.caron(0.4, -1.24)]
+};
+
+/* ---------- Rašytinės mažosios ---------- */
+const CL = {
+  a: { fresh: true, w: 1.05, s: [cr([0.78, -0.78], [0.58, -1.0], [0.22, -0.82], [0.08, -0.35], [0.22, 0.0], [0.56, -0.08], [0.80, -0.58], [0.86, -0.98], [0.76, -0.32], [0.78, -0.02], [0.98, -0.18])] },
+  b: { w: 1.02, s: [cr([0.06, -0.25], [0.34, -0.95], [0.64, -1.80], [0.56, -2.08], [0.36, -1.92], [0.24, -1.15], [0.16, -0.22], [0.34, 0.0], [0.72, -0.10], [0.84, -0.56], [0.68, -0.95], [0.46, -0.88], [0.52, -0.62], [0.92, -0.66])] },
+  c: { fresh: true, w: 0.90, s: [cr([0.76, -0.82], [0.56, -1.0], [0.22, -0.82], [0.10, -0.36], [0.26, 0.0], [0.64, -0.04], [0.88, -0.24])] },
+  d: { fresh: true, w: 1.08, s: [cr([0.78, -0.78], [0.56, -1.0], [0.22, -0.82], [0.08, -0.35], [0.22, 0.0], [0.58, -0.10], [0.80, -0.70], [0.85, -1.40], [0.875, -1.97], [0.88, -2.0], [0.877, -1.97], [0.84, -1.30], [0.78, -0.40], [0.80, -0.04], [1.0, -0.20])] },
+  e: { w: 0.88, s: [cr([0.06, -0.28], [0.44, -0.48], [0.70, -0.78], [0.56, -1.0], [0.26, -0.88], [0.14, -0.36], [0.32, 0.0], [0.68, -0.06], [0.86, -0.24])] },
+  f: { w: 0.96, s: [cr([0.12, -0.35], [0.42, -1.05], [0.72, -1.86], [0.60, -2.08], [0.42, -1.85], [0.38, -0.50], [0.30, 0.78], [0.14, 1.06], [0.02, 0.84], [0.22, 0.35], [0.54, -0.22], [0.86, -0.26])] },
+  g: { fresh: true, w: 1.04, s: [cr([0.78, -0.78], [0.56, -1.0], [0.22, -0.82], [0.08, -0.35], [0.24, 0.0], [0.58, -0.10], [0.80, -0.68], [0.84, -0.98], [0.74, 0.05], [0.62, 0.92], [0.40, 1.08], [0.24, 0.86], [0.44, 0.42], [0.96, -0.22])] },
+  h: { w: 1.12, s: [cr([0.06, -0.26], [0.34, -0.98], [0.60, -1.85], [0.48, -2.08], [0.32, -1.86], [0.24, -0.90], [0.18, 0.0], [0.28, -0.58], [0.54, -0.96], [0.76, -0.92], [0.72, -0.36], [0.74, -0.02], [1.02, -0.22])] },
+  i: { w: 0.62, s: [cr([0.06, -0.26], [0.28, -0.70], [0.36, -0.98], [0.28, -0.35], [0.32, 0.0], [0.58, -0.22]), mark.dot(0.38, -1.36)] },
+  y: { w: 1.06, s: [cr([0.06, -0.40], [0.26, -0.98], [0.22, -0.32], [0.34, 0.0], [0.62, -0.14], [0.80, -0.68], [0.84, -0.98], [0.76, 0.05], [0.64, 0.92], [0.42, 1.08], [0.26, 0.86], [0.46, 0.42], [0.98, -0.22])] },
+  j: { w: 0.72, s: [cr([0.12, -0.30], [0.38, -0.72], [0.48, -0.98], [0.44, 0.05], [0.36, 0.92], [0.16, 1.08], [0.04, 0.86], [0.24, 0.42], [0.68, -0.22]), mark.dot(0.50, -1.36)] },
+  k: { w: 1.08, s: [cr([0.06, -0.26], [0.34, -0.98], [0.60, -1.85], [0.48, -2.08], [0.32, -1.86], [0.24, -0.90], [0.18, 0.0], [0.30, -0.58], [0.56, -0.96], [0.74, -0.92], [0.72, -0.64], [0.42, -0.48], [0.68, -0.22], [0.76, -0.02], [1.02, -0.22])] },
+  l: { w: 0.74, s: [cr([0.06, -0.26], [0.34, -0.98], [0.60, -1.85], [0.48, -2.08], [0.32, -1.86], [0.24, -0.82], [0.26, -0.04], [0.46, 0.0], [0.70, -0.24])] },
+  m: { w: 1.56, s: [cr([0.04, -0.32], [0.16, -0.88], [0.26, -0.96], [0.22, -0.02], [0.30, -0.66], [0.54, -0.98], [0.72, -0.90], [0.68, -0.02], [0.76, -0.66], [1.02, -0.98], [1.20, -0.90], [1.18, -0.10], [1.28, 0.0], [1.50, -0.22])] },
+  n: { w: 1.12, s: [cr([0.04, -0.32], [0.18, -0.88], [0.28, -0.96], [0.24, -0.02], [0.34, -0.66], [0.58, -0.98], [0.78, -0.90], [0.74, -0.10], [0.84, 0.0], [1.06, -0.22])] },
+  o: { fresh: true, w: 0.98, s: [cr([0.76, -0.78], [0.54, -1.0], [0.20, -0.80], [0.10, -0.32], [0.26, 0.0], [0.64, -0.06], [0.80, -0.52], [0.74, -0.84], [0.56, -0.78], [0.94, -0.72])] },
+  p: { w: 1.10, s: [cr([0.04, -0.34], [0.24, -0.96], [0.22, 0.15], [0.14, 1.02], [0.22, 0.10], [0.30, -0.66], [0.54, -0.98], [0.76, -0.90], [0.73, -0.10], [0.83, 0.0], [1.05, -0.22])] },
+  r: { w: 0.88, s: [cr([0.06, -0.28], [0.28, -0.96], [0.36, -1.04], [0.54, -0.90], [0.72, -0.94], [0.60, -0.38], [0.60, -0.04], [0.84, -0.22])] },
+  s: { w: 0.84, lift: true, s: [cr([0.06, -0.26], [0.30, -0.66], [0.50, -0.94], [0.47, -1.05], [0.38, -0.97], [0.50, -0.78], [0.72, -0.42], [0.68, -0.1], [0.46, 0.0], [0.24, -0.06], [0.14, -0.2])] },
+  t: { w: 0.78, s: [cr([0.06, -0.28], [0.32, -0.98], [0.48, -1.68], [0.38, -0.82], [0.36, -0.04], [0.52, 0.0], [0.74, -0.24]), poly([0.16, -1.1], [0.68, -1.1])] },
+  u: { w: 1.06, s: [cr([0.06, -0.34], [0.24, -0.96], [0.22, -0.32], [0.34, 0.0], [0.62, -0.14], [0.80, -0.68], [0.84, -0.96], [0.76, -0.30], [0.78, -0.02], [1.02, -0.22])] },
+  v: { w: 1.02, s: [cr([0.06, -0.40], [0.20, -0.96], [0.30, -0.92], [0.34, -0.26], [0.48, 0.0], [0.70, -0.26], [0.82, -0.82], [0.74, -0.96], [0.68, -0.78], [0.98, -0.72])] },
+  z: { w: 0.94, s: [cr([0.10, -0.88], [0.26, -0.99], [0.48, -0.93], [0.70, -0.99], [0.73, -0.97], [0.42, -0.5], [0.13, -0.05], [0.14, -0.02], [0.34, -0.08], [0.60, 0.0], [0.88, -0.22])] },
+};
+const CL_MARKS = {
+  'ą': ['a', mark.ogonek(0.82, 0)], 'č': ['c', mark.caron(0.48, -1.22)], 'ę': ['e', mark.ogonek(0.54, 0)],
+  'ė': ['e', mark.dot(0.48, -1.36)], 'į': ['i', mark.ogonek(0.36, 0.02)], 'š': ['s', mark.caron(0.48, -1.22)],
+  'ų': ['u', mark.ogonek(0.80, 0)], 'ū': ['u', mark.macron(0.54, -1.36)], 'ž': ['z', mark.caron(0.46, -1.22)]
+};
+
+/* ---------- Rašytinės didžiosios (supaprastintos mokyklinės formos) ---------- */
+const CU = {
+  a: { w: 1.35, s: [cr([0.0, -0.08], [0.12, 0.0], [0.3, -0.5], [0.62, -1.6], [0.8, -2.0], [0.9, -1.5], [1.02, -0.5], [1.1, -0.05], [1.3, -0.2]), cr([0.3, -0.8], [0.65, -0.86], [1.05, -0.8])] },
+  b: { w: 1.1, s: [cr([0.35, -1.9], [0.33, -1.0], [0.3, -0.25], [0.18, 0.0], [0.02, -0.12]), cr([0.1, -1.75], [0.3, -1.98], [0.7, -2.0], [0.95, -1.7], [0.8, -1.2], [0.4, -1.05], [0.85, -0.9], [1.02, -0.5], [0.85, -0.1], [0.5, 0.0], [0.3, -0.12])] },
+  c: { w: 1.1, s: [cr([0.95, -1.6], [0.8, -1.95], [0.5, -2.0], [0.15, -1.5], [0.08, -0.8], [0.25, -0.15], [0.6, 0.0], [0.9, -0.15], [1.05, -0.35])] },
+  d: { w: 1.25, s: [cr([0.3, -1.95], [0.3, -1.0], [0.3, 0.0]), cr([0.05, -1.8], [0.3, -2.0], [0.75, -1.95], [1.1, -1.5], [1.15, -0.8], [0.9, -0.2], [0.5, 0.0], [0.1, -0.05])] },
+  e: { w: 1.0, s: [cr([0.85, -1.7], [0.65, -1.98], [0.35, -1.9], [0.22, -1.55], [0.38, -1.15], [0.62, -1.05], [0.3, -0.95], [0.1, -0.5], [0.3, -0.08], [0.65, 0.0], [0.95, -0.25])] },
+  f: { w: 1.1, s: [cr([0.55, -1.9], [0.52, -1.0], [0.48, -0.25], [0.32, 0.0], [0.12, -0.12]), cr([0.1, -1.8], [0.35, -2.0], [0.7, -1.9], [1.05, -2.0]), cr([0.3, -1.0], [0.55, -1.02], [0.85, -1.0])] },
+  g: { w: 1.2, s: [cr([0.95, -1.6], [0.8, -1.95], [0.5, -2.0], [0.15, -1.5], [0.08, -0.8], [0.25, -0.15], [0.6, 0.0], [0.92, -0.25], [1.0, -0.85]), cr([0.62, -0.88], [0.85, -0.9], [1.15, -0.88])] },
+  h: { w: 1.35, s: [cr([0.25, -1.95], [0.25, -1.0], [0.25, 0.0]), cr([1.0, -1.95], [1.0, -1.0], [1.0, -0.2], [1.1, 0.0], [1.3, -0.2]), cr([0.25, -1.0], [0.6, -1.05], [1.0, -1.0])] },
+  i: { w: 0.7, s: [cr([0.1, -1.75], [0.35, -1.98], [0.5, -1.9], [0.48, -1.0], [0.45, -0.25], [0.3, 0.0], [0.1, -0.15])] },
+  y: { w: 1.25, s: [cr([0.05, -1.8], [0.2, -1.98], [0.3, -1.7], [0.3, -1.2], [0.5, -0.95], [0.85, -1.2], [0.95, -1.95], [0.95, -1.0], [0.92, 0.2], [0.75, 0.9], [0.45, 1.0], [0.3, 0.75], [0.6, 0.3], [1.2, -0.2])] },
+  j: { w: 0.95, s: [cr([0.2, -1.75], [0.45, -1.98], [0.62, -1.85], [0.6, -1.0], [0.58, 0.2], [0.45, 0.85], [0.2, 1.0], [0.05, 0.75], [0.3, 0.3], [0.9, -0.2])] },
+  k: { w: 1.3, s: [cr([0.25, -1.95], [0.25, -1.0], [0.25, 0.0]), cr([1.0, -1.95], [0.7, -1.5], [0.3, -1.05], [0.65, -0.75], [0.9, -0.15], [1.05, 0.0], [1.25, -0.2])] },
+  l: { w: 1.15, s: [cr([0.75, -1.6], [0.6, -1.98], [0.4, -1.8], [0.35, -1.0], [0.3, -0.2], [0.15, 0.0], [0.05, -0.12], [0.2, -0.2], [0.6, -0.02], [0.9, 0.0], [1.1, -0.2])] },
+  m: { w: 1.65, s: [cr([0.02, -0.08], [0.15, 0.0], [0.25, -0.6], [0.4, -1.95], [0.55, -1.2], [0.75, -0.3], [0.95, -1.2], [1.15, -1.95], [1.25, -0.8], [1.3, -0.1], [1.4, 0.0], [1.6, -0.2])] },
+  n: { w: 1.25, s: [cr([0.02, -0.08], [0.15, 0.0], [0.25, -0.6], [0.38, -1.95], [0.6, -1.2], [0.95, -0.02], [1.05, -0.8], [1.15, -1.95])] },
+  o: { w: 1.2, s: [cr([0.75, -1.95], [0.4, -1.9], [0.12, -1.2], [0.15, -0.45], [0.5, 0.0], [0.95, -0.4], [1.1, -1.2], [0.9, -1.85], [0.6, -1.98], [0.45, -1.7], [0.7, -1.5], [1.15, -1.6])] },
+  p: { w: 1.05, s: [cr([0.35, -1.9], [0.33, -1.0], [0.3, -0.25], [0.18, 0.0], [0.02, -0.12]), cr([0.1, -1.75], [0.3, -1.98], [0.7, -2.0], [0.98, -1.65], [0.85, -1.15], [0.55, -0.95], [0.35, -1.0])] },
+  r: { w: 1.3, s: [cr([0.35, -1.9], [0.33, -1.0], [0.3, -0.25], [0.18, 0.0], [0.02, -0.12]), cr([0.1, -1.75], [0.3, -1.98], [0.7, -2.0], [0.98, -1.65], [0.85, -1.15], [0.5, -0.98], [0.4, -1.0], [0.7, -0.6], [0.9, -0.1], [1.05, 0.0], [1.25, -0.2])] },
+  s: { w: 1.0, s: [cr([0.9, -1.65], [0.75, -1.95], [0.45, -1.98], [0.22, -1.6], [0.4, -1.15], [0.75, -0.8], [0.88, -0.4], [0.65, -0.05], [0.3, 0.0], [0.08, -0.25])] },
+  t: { w: 1.1, s: [cr([0.55, -1.9], [0.52, -1.0], [0.48, -0.25], [0.32, 0.0], [0.12, -0.12]), cr([0.05, -1.8], [0.3, -2.0], [0.7, -1.9], [1.05, -2.0])] },
+  u: { w: 1.35, s: [cr([0.05, -1.8], [0.2, -1.98], [0.3, -1.7], [0.3, -0.6], [0.45, -0.05], [0.7, -0.1], [0.92, -0.8], [0.98, -1.95], [0.96, -0.6], [1.02, -0.05], [1.12, 0.0], [1.3, -0.2])] },
+  v: { w: 1.3, s: [cr([0.05, -1.8], [0.2, -1.98], [0.32, -1.7], [0.45, -0.6], [0.6, 0.0], [0.8, -0.8], [1.0, -1.8], [1.15, -1.98], [1.3, -1.85])] },
+  z: { w: 1.1, s: [cr([0.1, -1.75], [0.3, -1.98], [0.7, -1.95], [0.95, -1.98], [0.5, -1.0], [0.1, -0.02], [0.5, -0.05], [0.85, 0.0], [1.05, -0.2])] }
+};
+const CU_MARKS = {
+  'ą': ['a', mark.ogonek(1.12, -0.03)], 'č': ['c', mark.caron(0.55, -2.2)], 'ę': ['e', mark.ogonek(0.7, 0)],
+  'ė': ['e', mark.dot(0.5, -2.36)], 'į': ['i', mark.ogonek(0.3, 0)], 'š': ['s', mark.caron(0.55, -2.2)],
+  'ų': ['u', mark.ogonek(1.05, -0.02)], 'ū': ['u', mark.macron(0.62, -2.3)], 'ž': ['z', mark.caron(0.55, -2.22)]
+};
+
+function withMarks(base, marks) {
+  const out = Object.assign({}, base);
+  for (const k in marks) out[k] = { w: base[marks[k][0]].w, lift: base[marks[k][0]].lift, fresh: base[marks[k][0]].fresh, s: base[marks[k][0]].s.concat([marks[k][1]]) };
+  return out;
+}
+const SETS = {
+  PU: withMarks(PU, PU_MARKS), PL: withMarks(PL, PL_MARKS),
+  CU: withMarks(CU, CU_MARKS), CL: withMarks(CL, CL_MARKS)
+};
+const SET_UPPER = { PU: true, CU: true, PL: false, CL: false };
+
+/* Savo ranka įrašytos raidės ir žodžiai: jie pakeičia braižytas formas. */
+const REC = { L: {}, W: {} };
+function setRecordings(L, W) { REC.L = L || {}; REC.W = W || {}; for (const k in tplCache) delete tplCache[k]; }
+function glyphOf(setKey, c) {
+  const r = REC.L[setKey] && REC.L[setKey][c];
+  if (!r) return SETS[setKey][c];
+  let w = 0.2;
+  r.forEach(s => s.forEach(p => { if (p[0] > w) w = p[0]; }));
+  return { w, rec: true, s: r.map(p => ({ p, cr: true, rec: true })) };
+}
+
+/* ==========================================================================
+   KREIVĖS, TOLYGUS PERRINKIMAS, GREIČIO PROFILIS
+   ========================================================================== */
+function crPoint(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t, f = (a, b, c, d) =>
+    0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+  return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
+}
+function densify(stroke, dx) {
+  const src = stroke.p.map(p => [p[0] + dx, p[1]]);
+  if (!stroke.cr) return { pts: src, idx: src.map((_, i) => i) };
+  const out = [], idx = [], n = src.length, sub = stroke.rec ? 3 : 16;
+  for (let i = 0; i < n - 1; i++) {
+    idx.push(out.length);
+    const p0 = src[Math.max(0, i - 1)], p1 = src[i], p2 = src[i + 1], p3 = src[Math.min(n - 1, i + 2)];
+    for (let j = 0; j < sub; j++) out.push(crPoint(p0, p1, p2, p3, j / sub));
+  }
+  idx.push(out.length); out.push(src[n - 1]);
+  return { pts: out, idx };
+}
+const DS = 0.02;
+function resample(dense) {
+  const cum = [0];
+  for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const L = cum[cum.length - 1], n = Math.max(1, Math.round(L / DS)), step = L / n, out = [];
+  let j = 0;
+  for (let k = 0; k <= n; k++) {
+    const d = k * step;
+    while (j < dense.length - 2 && cum[j + 1] < d) j++;
+    const seg = cum[j + 1] - cum[j], u = seg > 0 ? (d - cum[j]) / seg : 0;
+    out.push([dense[j][0] + (dense[j + 1][0] - dense[j][0]) * u, dense[j][1] + (dense[j + 1][1] - dense[j][1]) * u]);
+  }
+  return { pts: out, len: L, step, cum };
+}
+/* Greitis pagal kreivumą (dviejų trečdalių laipsnio dėsnis): tiesiose atkarpose
+   taškiukas greitėja, vingiuose ir kampuose lėtėja – kaip rašanti ranka. */
+function speedProfile(pts, step) {
+  const n = pts.length, k = 3, v = new Array(n).fill(1);
+  for (let i = k; i < n - k; i++) {
+    const a = pts[i - k], b = pts[i], c = pts[i + k];
+    let d = Math.abs(Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]));
+    if (d > Math.PI) d = 2 * Math.PI - d;
+    const kappa = d / (k * step);
+    v[i] = Math.max(0.3, Math.min(1, Math.pow(1.2 / (kappa + 1e-6), 1 / 3)));
+  }
+  const out = v.slice();
+  for (let i = 0; i < n; i++) {
+    let s = 0, c = 0;
+    for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { s += v[j]; c++; }
+    out[i] = s / c;
+  }
+  return out;
+}
+
+/* ==========================================================================
+   UŽDUOTIES GEOMETRIJA IR LAIKO JUOSTA
+   opt.boundary: 'none' | 'pause' | 'blink' (tik rašytiniams žodžiams)
+   opt.rate: vienetai per sekundę tiesioje atkarpoje
+   ========================================================================== */
+function buildItem(text, setKey, opt) {
+  opt = opt || {};
+  const rate = opt.rate || 1.5, boundary = opt.boundary || 'none';
+  const gs = Math.max(0.3, Math.pow(1.5 / rate, 0.6));          // pauzės trumpėja didėjant greičiui
+  const set = SETS[setKey];
+  const chars = Array.from(text.toLowerCase()).filter(c => set[c]);
+  if (!chars.length) return null;
+  const joined = setKey === 'CL' && chars.length > 1;
+  const gapX = setKey === 'CL' ? 0.04 : 0.32;
+
+  // 1. neapdoroti štrichai
+  const raws = [];
+  let x = 0, run = null, prevHigh = false;
+  const flush = () => { if (run) { raws.push(run); run = null; } };
+  const recWord = chars.length > 1 && REC.W[setKey] && REC.W[setKey][chars.join('')];
+  if (recWord) recWord.forEach(p => raws.push({ ctrl: densify({ p, cr: true, rec: true }, 0).pts, bounds: [], letter: 0 }));
+  else chars.forEach((c, li) => {
+    const g = glyphOf(setKey, c);
+    if (joined && g.rec) { flush(); prevHigh = false; }
+    if (joined && !g.rec) {
+      const d = densify(g.s[0], x);
+      let pts = d.pts;
+      if (run && g.fresh) { flush(); prevHigh = false; }   // apvalios raidės pradedamos atkėlus ranką
+      if (run) {
+        if (prevHigh) pts = pts.slice(d.idx[1]);           // aukšta jungtis: praleidžiam įvedamąjį brūkšnelį
+        run.bounds.push(run.ctrl.length);
+        run.ctrl = run.ctrl.concat(pts);
+      } else run = { ctrl: pts.slice(), bounds: [], letter: li, joinedRun: true };
+      const last = g.s[0].p[g.s[0].p.length - 1];
+      prevHigh = last[1] < -0.5;
+      if (g.s.length > 1 || g.lift) {
+        flush(); prevHigh = false;
+        for (let k = 1; k < g.s.length; k++) raws.push({ ctrl: densify(g.s[k], x).pts, bounds: [], letter: li });
+      }
+    } else {
+      g.s.forEach(st => raws.push({ ctrl: densify(st, x).pts, bounds: [], letter: li }));
+    }
+    x += g.w + gapX;
+  });
+  flush();
+
+  // 2. perrinkimas, greitis, pjūviai ties raidžių ribomis
+  const segs = [];
+  let G = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  raws.forEach((raw, ri) => {
+    // jungtyse kreivę glotniname papildomai, kad raidės susilietų be lūžio
+    let dense = raw.ctrl;
+    if (raw.joinedRun && raw.bounds.length) dense = smoothJoins(dense, raw.bounds);
+    const R = resample(dense);
+    const v = speedProfile(R.pts, R.step);
+    const cuts = [];
+    if (boundary !== 'none') raw.bounds.forEach(b => {
+      const k = Math.round(R.cum[Math.min(b, R.cum.length - 1)] / R.step);
+      if (k > 3 && k < R.pts.length - 4) cuts.push(k);
+    });
+    const edges = [0].concat(cuts, [R.pts.length - 1]);
+    for (let e = 0; e < edges.length - 1; e++) {
+      const a = edges[e], b = edges[e + 1], pts = R.pts.slice(a, b + 1), n = pts.length;
+      const cumT = [0];
+      for (let i = 1; i < n; i++) {
+        const ease = d => 0.4 + 0.6 * Math.min(1, d / 0.14);
+        const va = v[a + i - 1] * ease(Math.min(i - 1, n - i) * R.step);
+        const vb = v[a + i] * ease(Math.min(i, n - 1 - i) * R.step);
+        cumT.push(cumT[i - 1] + R.step / ((va + vb) / 2) / rate);
+      }
+      const minDur = Math.max(0.08, 0.28 * gs);
+      if (cumT[n - 1] < minDur) { const f = minDur / cumT[n - 1]; for (let i = 0; i < n; i++) cumT[i] *= f; }
+      segs.push({ k: 's', pts, step: R.step, cumT, dur: cumT[n - 1], G0: G, letter: raw.letter });
+      G += (n - 1) * R.step;
+      for (const p of pts) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); }
+      if (e < edges.length - 2) segs.push({ k: boundary, dur: Math.max(0.12, 0.5 * gs), a: pts[n - 1], b: pts[n - 1], G });
+    }
+    if (ri < raws.length - 1) {
+      const next = raws[ri + 1], last = R.pts[R.pts.length - 1];
+      segs.push({ k: 'lift', dur: next.letter === raw.letter ? Math.max(0.08, 0.3 * gs) : Math.max(0.12, 0.5 * gs), a: last, b: next.ctrl[0], G });
+    }
+  });
+  let dur = 0;
+  segs.forEach(s => { s.t0 = dur; dur += s.dur; });
+  return { text: chars.join(''), setKey, segs, dur, len: G, minX, maxX, minY, maxY, letters: chars.length };
+}
+function smoothJoins(pts, bounds) {
+  const out = pts.map(p => p.slice());
+  bounds.forEach(b => {
+    for (let pass = 0; pass < 3; pass++)
+      for (let i = Math.max(1, b - 6); i < Math.min(out.length - 1, b + 6); i++) {
+        out[i][0] = (out[i - 1][0] + 2 * out[i][0] + out[i + 1][0]) / 4;
+        out[i][1] = (out[i - 1][1] + 2 * out[i][1] + out[i + 1][1]) / 4;
+      }
+  });
+  return out;
+}
+function stateAt(item, t) {
+  const segs = item.segs;
+  let s = segs[segs.length - 1];
+  for (const q of segs) if (t < q.t0 + q.dur) { s = q; break; }
+  const lt = Math.min(Math.max(t - s.t0, 0), s.dur);
+  if (s.k === 's') {
+    let lo = 0, hi = s.cumT.length - 1;
+    while (lo < hi - 1) { const m = (lo + hi) >> 1; if (s.cumT[m] <= lt) lo = m; else hi = m; }
+    const span = s.cumT[hi] - s.cumT[lo], u = span > 0 ? Math.min(1, (lt - s.cumT[lo]) / span) : 0;
+    const p = s.pts[lo], q = s.pts[hi] || p;
+    return { x: p[0] + (q[0] - p[0]) * u, y: p[1] + (q[1] - p[1]) * u, G: s.G0 + (lo + u) * s.step, alpha: 1, size: 1, pen: true };
+  }
+  const u = s.dur > 0 ? lt / s.dur : 1;
+  if (s.k === 'lift') {
+    const first = u < 0.5, alpha = u < 0.3 ? 1 - u / 0.3 : (u > 0.7 ? (u - 0.7) / 0.3 : 0);
+    return { x: first ? s.a[0] : s.b[0], y: first ? s.a[1] : s.b[1], G: s.G, alpha, size: 1 };
+  }
+  if (s.k === 'blink') return { x: s.a[0], y: s.a[1], G: s.G, alpha: Math.abs(1 - 2 * u), size: 1 };
+  return { x: s.a[0], y: s.a[1], G: s.G, alpha: 1, size: 1 - 0.3 * Math.sin(Math.PI * u) };   // pause
+}
+
+/* ==========================================================================
+   RANKA RAŠYTOS RAIDĖS ATPAŽINIMAS (taškų debesies palyginimas, $P principas)
+   ========================================================================== */
+const NP = 32;
+function cloudFrom(strokes) {       // strokes: [[ [x,y],... ], ...] raidės vienetais
+  let total = 0;
+  const lens = strokes.map(s => { let l = 0; for (let i = 1; i < s.length; i++) l += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]); total += l; return l; });
+  const pts = [];
+  if (total <= 0) { const p = strokes[0][0]; for (let i = 0; i < NP; i++) pts.push(p.slice()); }
+  else {
+    const I = total / (NP - 1);
+    let D = 0;
+    strokes.forEach((s, si) => {
+      if (!s.length) return;
+      if (!pts.length) pts.push(s[0].slice());
+      let prev = s[0];
+      for (let i = 1; i < s.length; i++) {
+        let d = Math.hypot(s[i][0] - prev[0], s[i][1] - prev[1]);
+        while (D + d >= I && d > 0) {
+          const u = (I - D) / d, q = [prev[0] + (s[i][0] - prev[0]) * u, prev[1] + (s[i][1] - prev[1]) * u];
+          pts.push(q); prev = q; d = Math.hypot(s[i][0] - prev[0], s[i][1] - prev[1]); D = 0;
+        }
+        D += d; prev = s[i];
+      }
+    });
+    const last = strokes[strokes.length - 1];
+    while (pts.length < NP) pts.push(last[last.length - 1].slice());
+    pts.length = NP;
+  }
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, cx = 0, cy = 0;
+  pts.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); cx += p[0]; cy += p[1]; });
+  cx /= NP; cy /= NP;
+  const sc = Math.max(maxX - minX, maxY - minY, 0.05);
+  return { pts: pts.map(p => [(p[0] - cx) / sc, (p[1] - cy) / sc]), top: minY, bottom: maxY };
+}
+function cloudDist(a, b, start) {
+  const n = a.length, used = new Array(n).fill(false);
+  let sum = 0, i = start;
+  do {
+    let min = Infinity, idx = -1;
+    for (let j = 0; j < n; j++) if (!used[j]) {
+      const d = Math.hypot(a[i][0] - b[j][0], a[i][1] - b[j][1]);
+      if (d < min) { min = d; idx = j; }
+    }
+    used[idx] = true;
+    sum += (1 - ((i - start + n) % n) / n) * min;
+    i = (i + 1) % n;
+  } while (i !== start);
+  return sum;
+}
+function shapeDist(A, B) {
+  const n = A.pts.length, step = Math.floor(Math.pow(n, 0.5));
+  let min = Infinity;
+  for (let i = 0; i < n; i += step) min = Math.min(min, cloudDist(A.pts, B.pts, i), cloudDist(B.pts, A.pts, i));
+  return min / (n / 2) + 0.12 * (Math.abs(A.top - B.top) + Math.abs(A.bottom - B.bottom));
+}
+const tplCache = {};
+function templates(setKey) {
+  if (!tplCache[setKey]) {
+    tplCache[setKey] = ALPHABET.map(ch => {
+      const it = buildItem(ch, setKey, {});
+      return { ch, cloud: cloudFrom(it.segs.filter(s => s.k === 's').map(s => s.pts)) };
+    });
+  }
+  return tplCache[setKey];
+}
+function recognize(inkStrokes, setKey) {
+  const c = cloudFrom(inkStrokes);
+  return templates(setKey).map(t => ({ ch: t.ch, d: shapeDist(c, t.cloud) })).sort((a, b) => a.d - b.d);
+}
+function similarLetters(ch, setKey) {
+  const T = templates(setKey), me = T.find(t => t.ch === ch);
+  return T.filter(t => t.ch !== ch).map(t => ({ ch: t.ch, d: shapeDist(me.cloud, t.cloud) })).sort((a, b) => a.d - b.d).map(o => o.ch);
+}
+
+
+</script>
+<script>
+'use strict';
+const WORDS = ['mama','lapė','namas','saulė','gėlė','medis','vėjas','ranka','duona','knyga','laivas','tiltas',
+               'rūkas','žuvis','šaka','upė','ežys','lova','katė','šuo','miškas','jūra','kėdė','sodas','ratas','akis'];
+const OPTIONS = {
+  content: [['letters','Raidės'],['words','Žodžiai']],
+  display: [['dynamic','Judantis taškiukas'],['static','Statinis vaizdas']],
+  boundary: [['none','Be žymėjimo'],['pause','Mikropauzė'],['blink','Užgęsta']],
+  wait: [[1,'1 s'],[1.5,'1,5 s'],[2,'2 s'],[3,'3 s']],
+  show: [[1,'1 s'],[2,'2 s'],[3,'3 s'],[5,'5 s']],
+  delay: [[0,'Nėra'],[1,'1 s'],[3,'3 s'],[6,'6 s'],[9,'9 s']],
+  answer: [['write','Rašo ranka'],['choice','Renkasi iš 4']]
+};
+const SET_OPTIONS = {
+  letters: [['PU','Spausdintinės didžiosios'],['PL','Spausdintinės mažosios'],['CU','Rašytinės didžiosios'],['CL','Rašytinės mažosios']],
+  words: [['CL','Rašytinės'],['PU','Spausdintinės didžiosios']]
+};
+const state = {
+  content:'letters', setLetters:'CL', setWords:'CL', display:'dynamic', boundary:'pause', delay:0, answer:'write',
+  tail:50, auto:false, speed:5, wait:1.5, show:2, lines:true,
+  letters:new Set(ALPHABET), words:WORDS.slice(), activeWords:new Set(WORDS)
+};
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), overlay = $('overlay');
+let phase = 'idle', cur = null, runId = 0, t0 = 0, streak = 0, started = false;
+let rec = null, recTok = 0, penSeen = false;
+let custom = { L: {}, W: {} };
+const trials = [];
+
+const setKey = () => state.content === 'letters' ? state.setLetters : state.setWords;
+const disp = (txt, key) => SET_UPPER[key || setKey()] ? txt.toUpperCase() : txt;
+const rate = () => 1.5 * Math.pow(8, (state.speed - 1) / 9);     // 1,5 … 12 vienetų per sekundę
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const setName = (kind, key) => SET_OPTIONS[kind].find(o => o[0] === key)[1].toLowerCase();
+
+/* ---------- piešimas ---------- */
+let W = 0, H = 0;
+function resize() {
+  const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+function transform(item, w, h, pad) {
+  let scale = h / 4.7;
+  const iw = item ? item.maxX - item.minX : 1;
+  scale = Math.min(scale, (w * (pad || 0.86)) / Math.max(iw, 1));
+  const base = h * 0.5 + scale * 0.75;
+  const x0 = item ? (w - iw * scale) / 2 - item.minX * scale : w / 2;
+  return { scale, base, x0 };
+}
+/* Įrašant žodį rašymo laukas pritaikomas pagal žodžio ilgį, kad jis tilptų. */
+function frame() {
+  if (phase !== 'record') return cur && cur.item;
+  if (!rec || rec.kind === 'L') return null;
+  return { minX: 0, maxX: Array.from(rec.list[rec.i]).length * 1.05 + 0.6 };
+}
+const X = (tf, x) => tf.x0 + x * tf.scale, Y = (tf, y) => tf.base + y * tf.scale;
+function drawLines(c, tf, w) {
+  c.save();
+  [[-2, 1, [5, 6]], [-1, 1.2, []], [0, 2, []], [1, 1, [5, 6]]].forEach(([y, lw, dash]) => {
+    c.beginPath(); c.setLineDash(dash); c.lineWidth = lw; c.strokeStyle = css('--guide');
+    c.globalAlpha = y === 0 ? 0.9 : 0.5;
+    c.moveTo(14, Y(tf, y)); c.lineTo(w - 14, Y(tf, y)); c.stroke();
+  });
+  c.restore();
+}
+function drawStatic(c, item, tf, color, lw, alpha) {
+  c.save(); c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = alpha == null ? 1 : alpha;
+  item.segs.forEach(s => {
+    if (s.k !== 's') return;
+    c.beginPath(); c.moveTo(X(tf, s.pts[0][0]), Y(tf, s.pts[0][1]));
+    for (let i = 1; i < s.pts.length; i++) c.lineTo(X(tf, s.pts[i][0]), Y(tf, s.pts[i][1]));
+    c.stroke();
+  });
+  c.restore();
+}
+function drawTrail(item, tf, st, L) {
+  if (L <= 0) return;
+  const g = st.G, color = css('--dot'), base = Math.max(3, tf.scale * 0.085);
+  ctx.save(); ctx.strokeStyle = color; ctx.lineJoin = 'round';
+  for (const s of item.segs) {
+    if (s.k !== 's') continue;
+    if (g < s.G0) break;
+    const n = s.pts.length, endG = s.G0 + (n - 1) * s.step, inside = st.pen && g < endG;
+    const jMax = Math.min(n - 1, Math.floor((g - s.G0) / s.step + 1e-6));
+    const jMin = L === Infinity ? 0 : Math.max(0, Math.ceil((g - L - s.G0) / s.step));
+    if (jMin > jMax && !inside) continue;
+    const pts = [];
+    for (let j = jMin; j <= jMax; j++) pts.push([s.pts[j][0], s.pts[j][1], s.G0 + j * s.step]);
+    if (inside) pts.push([st.x, st.y, g]);
+    if (pts.length < 2) continue;
+    if (L === Infinity) {
+      ctx.lineCap = 'round'; ctx.lineWidth = base; ctx.globalAlpha = 1; ctx.beginPath();
+      ctx.moveTo(X(tf, pts[0][0]), Y(tf, pts[0][1]));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(X(tf, pts[i][0]), Y(tf, pts[i][1]));
+      ctx.stroke();
+    } else {
+      ctx.lineCap = 'butt';
+      for (let i = 1; i < pts.length; i++) {
+        const f = Math.max(0, Math.min(1, (pts[i][2] - (g - L)) / L));
+        ctx.globalAlpha = Math.pow(f, 1.3); ctx.lineWidth = base * (0.3 + 0.7 * f);
+        ctx.beginPath(); ctx.moveTo(X(tf, pts[i - 1][0]), Y(tf, pts[i - 1][1])); ctx.lineTo(X(tf, pts[i][0]), Y(tf, pts[i][1])); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+function drawDot(tf, st) {
+  if (st.alpha <= 0) return;
+  const x = X(tf, st.x), y = Y(tf, st.y), r = Math.max(7, Math.min(13, tf.scale * 0.13)) * st.size, color = css('--dot');
+  ctx.save();
+  const gr = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 2.6);
+  gr.addColorStop(0, color); gr.addColorStop(1, 'rgba(11,11,12,0)');
+  ctx.globalAlpha = st.alpha * 0.35; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 7); ctx.fill();
+  ctx.globalAlpha = st.alpha; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawInk(tf, alpha, color) {
+  if (!cur || !cur.ink.length) return;
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = color || css('--ink'); ctx.globalAlpha = alpha;
+  ctx.lineWidth = Math.max(3, tf.scale * 0.07); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  cur.ink.forEach(s => {
+    if (s.length === 1) { ctx.beginPath(); ctx.arc(X(tf, s[0][0]), Y(tf, s[0][1]), ctx.lineWidth * 0.7, 0, 7); ctx.fill(); return; }
+    ctx.beginPath(); ctx.moveTo(X(tf, s[0][0]), Y(tf, s[0][1]));
+    for (let i = 1; i < s.length; i++) ctx.lineTo(X(tf, s[i][0]), Y(tf, s[i][1]));
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const item = cur && cur.item, tf = transform(frame(), W, H);
+  if (state.lines || phase === 'record') drawLines(ctx, tf, W);
+  if (phase === 'record') { drawInk(tf, 1, cur.flash ? css('--accent') : null); return; }
+  if (!item) return;
+  const L = state.tail >= 100 ? Infinity : state.tail * 0.06;
+  if (phase === 'watch') {
+    if (cur.t < 0 || cur.t >= item.dur) return;
+    if (cur.display === 'static') drawStatic(ctx, item, tf, css('--ink'), Math.max(3, tf.scale * 0.085));
+    else { const st = stateAt(item, cur.t); drawTrail(item, tf, st, L); drawDot(tf, st); }
+  } else if (phase === 'respond') {
+    drawInk(tf, 1);
+  } else if (phase === 'feedback') {
+    drawStatic(ctx, item, tf, css('--accent'), Math.max(5, tf.scale * 0.13), cur.ink.length ? 0.45 : 1);
+    drawInk(tf, 1);
+  }
+}
+
+/* ---------- laikmatis su juostele scenos apačioje ---------- */
+let timerTok = 0;
+function setBar(f) { $('bar').style.width = (Math.max(0, Math.min(1, f)) * 100) + '%'; }
+function timer(sec, done) {
+  const tok = ++timerTok, id = runId, start = performance.now();
+  (function tick() {
+    if (tok !== timerTok || id !== runId) return;
+    const f = (performance.now() - start) / (sec * 1000);
+    setBar(f);
+    if (f >= 1) { setBar(0); done(); } else requestAnimationFrame(tick);
+  })();
+}
+function stopTimer() { timerTok++; setBar(0); }
+
+/* ---------- perėjimas tarp užduočių: švelnus baltas blyksnis ----------
+   Ekranas pabąla, po juo scena pakeičiama, tada vaizdas grįžta ir tik tuomet pajuda taškiukas. */
+const LEAD = 0.3;                      // tiek sekundžių po blyksnio laukas tuščias, kol akys grįžta į jį
+let flashTok = 0;
+function go(then) {
+  stopTimer();
+  const f = $('flash'), tok = ++flashTok, id = runId;
+  f.style.transition = 'opacity 140ms ease-out'; f.style.opacity = '1';
+  setTimeout(() => {
+    if (tok !== flashTok) return;                       // prasidėjo naujesnis perėjimas
+    if (id === runId) then();                           // scena pakeičiama, kol ekranas baltas
+    f.style.transition = 'opacity 260ms ease-in'; f.style.opacity = '0';
+  }, 160);
+}
+
+/* ---------- užduoties eiga: stebėk → parašyk → palygink → kitas, be mygtukų ---------- */
+function pool() {
+  if (state.content === 'letters') { const a = ALPHABET.filter(c => state.letters.has(c)); return a.length ? a : ALPHABET; }
+  const w = state.words.filter(x => state.activeWords.has(x)); return w.length ? w : state.words;
+}
+function pick() {
+  const p = pool(), last = cur && cur.text;
+  let c; do { c = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && c === last);
+  return c;
+}
+function build(text) { return buildItem(text, setKey(), { rate: rate(), boundary: state.content === 'words' && setKey() === 'CL' ? state.boundary : 'none' }); }
+function setMsg(t, cls) { const m = $('msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+function showOverlay(html) { overlay.innerHTML = html; overlay.hidden = false; }
+function setPhase(p) {
+  phase = p; runId++; stopTimer();
+  const stepOf = { watch: 'watch', hold: 'watch', respond: 'respond', feedback: 'feedback' }[p];
+  document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('on', li.dataset.s === stepOf));
+  const training = !!stepOf, recording = p === 'record';
+  stage.classList.toggle('writing', recording || (p === 'respond' && state.answer === 'write'));
+  $('btnRepeat').hidden = $('btnNext').hidden = !training;
+  ['btnRecBack', 'btnRecSkip', 'btnRecDone'].forEach(id => { $(id).hidden = !recording; });
+  $('recTag').hidden = !recording;
+  if (p !== 'feedback') $('badge').hidden = true;
+  if (!(p === 'idle' || p === 'hold' || (p === 'respond' && state.answer === 'choice'))) overlay.hidden = true;
+}
+function toIdle() {
+  cur = null; setPhase('idle');
+  const letters = state.content === 'letters';
+  showOverlay(`<div class="big">${state.display === 'static' ? 'Trumpam pasirodys ' + (letters ? 'raidė' : 'žodis') : 'Taškiukas parašys ' + (letters ? 'raidę' : 'žodį')}</div>
+    <div class="sub">${state.display === 'static' ? 'Įsižiūrėk ir įsimink.' : 'Sek jį akimis.'} Tada ${state.answer === 'choice' ? 'pasirink' : 'parašyk'}, ką matei. Toliau programa eina pati.</div>
+    <button class="btn primary start" data-start>Pradėti</button>`);
+  setMsg(''); draw();
+}
+overlay.addEventListener('click', e => { if (e.target.closest('[data-start]')) { started = true; go(startTrial); } });
+function restart() { if (rec) { rec = null; recTok++; } if (started) startTrial(); else toIdle(); }
+function startTrial() {
+  const text = pick();
+  cur = { text, item: build(text), ink: [], verdict: null, sure: false, answered: false, done: false, replays: 0, t: 0,
+          tail: state.tail, display: state.display, set: setKey() };
+  watch(LEAD);
+}
+function watch(lead) {
+  lead = lead || 0;
+  setPhase('watch'); cur.t = -lead; cur.ink = []; cur.answered = false; cur.verdict = null; t0 = performance.now() + lead * 1000;
+  setMsg(cur.display === 'static' ? 'Žiūrėk ir įsimink.' : 'Sek taškiuką akimis.');
+  const id = runId, tailEnd = Math.max(0.12, 0.35 * Math.pow(1.5 / rate(), 0.6));
+  requestAnimationFrame(function loop(now) {
+    if (id !== runId) return;
+    cur.t = (now - t0) / 1000; draw();
+    if (cur.t >= cur.item.dur + tailEnd) return hold();
+    requestAnimationFrame(loop);
+  });
+}
+function hold() {
+  if (!state.delay) return respond();
+  setPhase('hold'); draw();
+  const id = runId, end = performance.now() + state.delay * 1000;
+  setMsg('Prisimink, ką matei.');
+  (function tick() {
+    if (id !== runId) return;
+    const left = end - performance.now();
+    if (left <= 0) return respond();
+    showOverlay(`<div class="count">${Math.ceil(left / 1000)}</div><div class="sub">Laikyk vaizdą mintyse</div>`);
+    setTimeout(tick, 100);
+  })();
+}
+function respond() {
+  setPhase('respond');
+  const letters = state.content === 'letters';
+  if (state.answer === 'choice') { setMsg(letters ? 'Kuri raidė tai buvo?' : 'Kuris žodis tai buvo?'); showChoices(); }
+  else setMsg(letters ? 'Parašyk raidę, kurią matei.' : 'Parašyk žodį, kurį matei.');
+  draw();
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function showChoices() {
+  let others;
+  if (state.content === 'letters') others = shuffle(similarLetters(cur.text, cur.set).slice(0, 5)).slice(0, 3);
+  else {
+    const all = state.words.filter(w => w !== cur.text);
+    const near = shuffle(all.filter(w => Math.abs(w.length - cur.text.length) <= 1));
+    others = near.concat(shuffle(all.filter(w => !near.includes(w)))).slice(0, 3);
+  }
+  const opts = shuffle([cur.text].concat(others));
+  overlay.innerHTML = '<div class="choices"></div>'; overlay.hidden = false;
+  const box = overlay.firstChild;
+  opts.forEach(o => {
+    const b = document.createElement('button'), c = document.createElement('canvas');
+    b.setAttribute('aria-label', disp(o, cur.set)); b.appendChild(c); box.appendChild(b);
+    b.addEventListener('click', () => { cur.verdict = o === cur.text; cur.sure = true; cur.answered = true; feedback(); });
+  });
+  requestAnimationFrame(() => box.querySelectorAll('canvas').forEach((c, i) => {
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, x = c.getContext('2d');
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const it = buildItem(opts[i], cur.set, {}), tf = transform(it, r.width, r.height, 0.8);
+    drawStatic(x, it, tf, css('--ink'), Math.max(2.5, tf.scale * 0.085));
+  }));
+}
+/* Vaikas nustojo rašyti: programa pati įvertina ir rodo atsakymą. */
+function finishWriting(fast) {
+  const ink = cur.ink.filter(s => s.length);
+  if (!ink.length) return;
+  cur.answered = true; cur.sure = false;
+  if (state.content === 'letters') {
+    const r = recognize(ink, cur.set), rank = r.findIndex(o => o.ch === cur.text);
+    cur.verdict = rank === 0 || (rank === 1 && r[1].d <= r[0].d * 1.12);
+  } else cur.verdict = null;
+  feedback(fast === true);
+}
+function feedback(fast) {          // fast: atsakymas atverstas mygtuku „Kitas“, tad rodomas perpus trumpiau
+  setPhase('feedback'); cur.done = true;
+  const t = '„' + disp(cur.text, cur.set) + '“', b = $('badge');
+  if (cur.verdict === true) { b.className = 'badge ok'; b.hidden = false; setMsg('Teisingai! Tai ' + t + '.', 'ok'); }
+  else if (cur.verdict === false && cur.sure) { b.className = 'badge bad'; b.hidden = false; setMsg('Tai buvo ' + t + '.', 'bad'); }
+  else setMsg(cur.answered ? 'Tai buvo ' + t + '. Palygink su savo raštu.' : 'Tai buvo ' + t + '.');
+  draw();
+  timer((state.show + (state.content === 'words' ? 0.6 : 0)) * (fast ? 0.5 : 1), next);
+}
+function next() {
+  if (cur && cur.done) {
+    trials.push({ text: cur.text, set: cur.set, display: cur.display, tail: cur.tail, verdict: cur.answered ? cur.verdict : null, answered: cur.answered, replays: cur.replays });
+    if (state.auto && cur.display === 'dynamic' && cur.answered) {
+      if (cur.verdict === true && cur.replays === 0) { if (++streak >= 2) { state.tail = Math.max(0, state.tail - 10); streak = 0; } }
+      else if (cur.verdict === false) { state.tail = Math.min(100, state.tail + 15); streak = 0; }
+      syncSliders();
+    }
+    renderSummary();
+    cur.done = false;                  // kad pakartotinis paspaudimas perėjimo metu neįskaičiuotų antrą kartą
+  }
+  go(startTrial);
+}
+$('btnNext').addEventListener('click', () => {
+  if (phase === 'respond') { if (cur.ink.some(s => s.length)) finishWriting(true); else { cur.answered = false; cur.verdict = null; feedback(true); } }
+  else next();
+});
+$('btnRepeat').addEventListener('click', () => { cur.replays++; cur.done = false; go(() => { cur.item = build(cur.text); watch(LEAD); }); });
+
+/* ---------- rašymas ranka ---------- */
+let drawing = null, drawingId = null;
+function toUnits(e) {
+  const r = cv.getBoundingClientRect(), tf = transform(frame(), W, H);
+  return [(e.clientX - r.left - tf.x0) / tf.scale, (e.clientY - r.top - tf.base) / tf.scale];
+}
+cv.addEventListener('pointerdown', e => {
+  if (!(phase === 'record' || (phase === 'respond' && state.answer === 'write'))) return;
+  if (e.pointerType === 'pen') penSeen = true; else if (penSeen && e.pointerType === 'touch') return;   // rašant pieštuku delnas neskaitomas
+  if (drawing || cur.flash) return;
+  e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  stopTimer();
+  drawing = [toUnits(e)]; drawingId = e.pointerId; cur.ink.push(drawing); draw();
+});
+cv.addEventListener('pointermove', e => {
+  if (!drawing || e.pointerId !== drawingId) return;
+  const p = toUnits(e), q = drawing[drawing.length - 1];
+  if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.015) { drawing.push(p); draw(); }
+});
+['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => {
+  if (!drawing || e.pointerId !== drawingId) return;
+  drawing = null;
+  if (phase === 'respond') timer(state.wait + (state.content === 'words' ? 0.5 : 0), finishWriting);
+  else if (phase === 'record') timer(rec.kind === 'L' ? 1.2 : 1.8, saveRec);
+}));
+
+/* ---------- savo rašto įrašymas ---------- */
+function encodeInk(ink) {
+  let minX = Infinity;
+  ink.forEach(s => s.forEach(p => { minX = Math.min(minX, p[0]); }));
+  const q = v => Math.round(v * 100);
+  return ink.map(st => {
+    let pts = st.map(p => [p[0] - minX, p[1]]), len = 0;
+    for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (len < 0.06) return [q(pts[0][0]) - 1, q(pts[0][1]) - 1, q(pts[0][0]) + 1, q(pts[0][1]) + 1];      // taškas
+    pts = resample(pts).pts;
+    for (let pass = 0; pass < 8; pass++) for (let i = 1; i < pts.length - 1; i++)
+      pts[i] = [(pts[i - 1][0] + 2 * pts[i][0] + pts[i + 1][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[i + 1][1]) / 4];
+    const out = [];
+    pts.forEach((p, i) => { if (i % 2 === 0 || i === pts.length - 1) out.push(q(p[0]), q(p[1])); });
+    return out;
+  });
+}
+function decodeAll(src) {
+  const out = {};
+  for (const k in src) { if (!SETS[k]) continue; out[k] = {};
+    for (const name in src[k]) out[k][name] = src[k][name].map(a => { const p = []; for (let i = 0; i + 1 < a.length; i += 2) p.push([a[i] / 100, a[i + 1] / 100]); return p; }).filter(p => p.length > 1);
+  }
+  return out;
+}
+function applyCustom() { setRecordings(decodeAll(custom.L), decodeAll(custom.W)); }
+function saveCustom() { try { localStorage.setItem('taskiukas-rastas-v2', JSON.stringify(custom)); } catch (_) {} }
+function validCustom(o) {
+  const okSet = s => s && typeof s === 'object' && Object.keys(s).every(k => s[k] && typeof s[k] === 'object' &&
+    Object.keys(s[k]).every(n => Array.isArray(s[k][n]) && s[k][n].every(a => Array.isArray(a) && a.every(v => typeof v === 'number'))));
+  return o && typeof o === 'object' && okSet(o.L || {}) && okSet(o.W || {});
+}
+try { const s = JSON.parse(localStorage.getItem('taskiukas-rastas-v2') || 'null'); if (validCustom(s)) { custom = { L: s.L || {}, W: s.W || {} }; applyCustom(); } } catch (_) {}
+
+const recName = () => rec.list[rec.i];
+function recPrompt() {
+  $('recWhat').textContent = disp(recName(), rec.set); $('recProg').textContent = (rec.i + 1) + ' iš ' + rec.list.length;
+  setMsg(rec.kind === 'L' ? 'Parašykite viršuje rodomą raidę taip, kaip jos mokote. Po trumpos pauzės ji išsisaugos ir atsiras kita.'
+                          : 'Parašykite viršuje rodomą žodį taip, kaip jo mokote. Po trumpos pauzės jis išsisaugos ir atsiras kitas.');
+}
+function startRec(kind, at) {
+  const set = kind === 'L' ? state.setLetters : state.setWords, list = kind === 'L' ? ALPHABET.slice() : state.words.slice();
+  const have = custom[kind][set] || {};
+  let i = at != null ? list.indexOf(at) : list.findIndex(x => !have[x]);
+  if (i < 0) i = 0;
+  rec = { kind, set, list, i }; recTok++;
+  cur = { item: null, ink: [], text: null }; setPhase('record'); recPrompt(); draw();
+  stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function saveRec() {
+  const ink = cur.ink.filter(s => s.length);
+  if (!ink.length) return;
+  (custom[rec.kind][rec.set] = custom[rec.kind][rec.set] || {})[recName()] = encodeInk(ink);
+  applyCustom(); saveCustom();
+  cur.flash = true; draw();
+  const tok = recTok;
+  setTimeout(() => { if (tok === recTok && rec) recStep(1); }, 450);
+}
+function recStep(d) {
+  stopTimer(); recTok++;
+  rec.i = Math.max(0, rec.i + d);
+  if (rec.i >= rec.list.length) return endRec();
+  cur = { item: null, ink: [], text: null }; drawing = null; recPrompt(); renderRec(); draw();
+}
+function endRec() { rec = null; recTok++; refresh(); if (started) startTrial(); else toIdle(); }
+$('btnRecL').addEventListener('click', () => startRec('L'));
+$('btnRecW').addEventListener('click', () => startRec('W'));
+$('btnRecBack').addEventListener('click', () => recStep(-1));
+$('btnRecSkip').addEventListener('click', () => recStep(1));
+$('btnRecDone').addEventListener('click', endRec);
+function renderRec() {
+  const kL = state.setLetters, kW = state.setWords, haveL = custom.L[kL] || {}, haveW = custom.W[kW] || {};
+  $('recLTitle').textContent = 'Raidės: ' + setName('letters', kL);
+  $('recWTitle').textContent = 'Žodžiai: ' + setName('words', kW);
+  $('recLCount').textContent = Object.keys(haveL).length + ' iš ' + ALPHABET.length;
+  $('recWCount').textContent = state.words.filter(w => haveW[w]).length + ' iš ' + state.words.length;
+  const g = $('recGrid'); g.innerHTML = '';
+  ALPHABET.forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = disp(c, kL); b.classList.toggle('on', !!haveL[c]);
+    b.title = haveL[c] ? 'Įrašyta. Spustelėkite, jei norite perrašyti.' : 'Neįrašyta';
+    b.addEventListener('click', () => startRec('L', c)); g.appendChild(b);
+  });
+  const ch = $('recChips'); ch.innerHTML = '';
+  state.words.forEach(w => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = disp(w, kW); b.classList.toggle('on', !!haveW[w]);
+    b.addEventListener('click', () => startRec('W', w)); ch.appendChild(b);
+  });
+  const any = Object.keys(custom.L).some(k => Object.keys(custom.L[k]).length) || Object.keys(custom.W).some(k => Object.keys(custom.W[k]).length);
+  if (document.activeElement !== $('recCode')) $('recCode').value = any ? JSON.stringify(custom) : '';
+}
+$('recCopy').addEventListener('click', () => {
+  const done = ok => { $('recCopy').textContent = ok ? 'Nukopijuota' : 'Pažymėkite kodą ir nukopijuokite ranka'; setTimeout(() => $('recCopy').textContent = 'Kopijuoti kodą', 2200); };
+  $('recCode').select();
+  try { navigator.clipboard.writeText($('recCode').value).then(() => done(true), () => done(false)); } catch (_) { done(false); }
+});
+$('recLoad').addEventListener('click', () => {
+  let o = null; try { o = JSON.parse($('recCode').value); } catch (_) {}
+  if (!validCustom(o)) return setMsg('Kodo perskaityti nepavyko. Įklijuokite jį visą, nuo pirmo iki paskutinio skliaustelio.', 'bad');
+  custom = { L: o.L || {}, W: o.W || {} }; applyCustom(); saveCustom(); $('recCode').blur(); refresh(); restart();
+  setMsg('Įrašai įkelti.', 'ok');
+});
+$('recReset').addEventListener('click', () => { custom = { L: {}, W: {} }; applyCustom(); saveCustom(); $('recCode').blur(); refresh(); restart(); });
+
+/* ---------- nustatymai ---------- */
+function buildSeg(el) {
+  const key = el.dataset.key, opts = key === 'set' ? SET_OPTIONS[state.content] : OPTIONS[key];
+  const val = key === 'set' ? setKey() : state[key];
+  el.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.classList.toggle('on', v === val);
+    b.setAttribute('aria-pressed', v === val);
+    b.addEventListener('click', () => {
+      if (key === 'set') state[state.content === 'letters' ? 'setLetters' : 'setWords'] = v; else state[key] = v;
+      refresh(); if (!['delay', 'wait', 'show'].includes(key)) restart();
+    });
+    el.appendChild(b);
+  });
+}
+function syncSliders() {
+  $('tail').value = state.tail; $('speed').value = state.speed;
+  $('tailVal').textContent = state.tail === 0 ? 'tik taškiukas' : state.tail >= 100 ? 'lieka visas pėdsakas' : state.tail + ' %';
+  $('speedVal').textContent = (state.speed <= 2 ? 'ramus' : state.speed <= 4 ? 'vidutinis' : state.speed <= 7 ? 'greitas' : 'labai greitas') + ' · ' + state.speed + ' iš 10';
+}
+function refresh() {
+  document.querySelectorAll('.seg').forEach(buildSeg);
+  const words = state.content === 'words', key = setKey();
+  $('fBoundary').hidden = !words;
+  document.querySelector('[data-key="boundary"]').hidden = key !== 'CL';
+  $('boundaryHint').textContent = key === 'CL'
+    ? 'Galioja ten, kur ranka neatkeliama: riba žymima trumpu sustojimu arba taškiuko užgesimu toje pačioje vietoje. Jūsų ranka įrašytiems žodžiams netaikoma.'
+    : 'Spausdintinėse raidėse taškiukas užgęsta ten, kur ranka atkeliama, ir užsidega naujo brūkšnio pradžioje.';
+  $('lettersPool').hidden = words; $('wordsPool').hidden = !words;
+  $('poolTitle').textContent = words ? 'Treniruojami žodžiai' : 'Treniruojamos raidės';
+  $('stepRespond').textContent = state.answer === 'choice' ? 'Pasirink' : 'Parašyk';
+  $('auto').checked = state.auto; $('lines').checked = state.lines;
+  syncSliders();
+  const g = $('grid'); g.innerHTML = '';
+  ALPHABET.forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = disp(c, state.setLetters);
+    b.classList.toggle('on', state.letters.has(c)); b.setAttribute('aria-pressed', state.letters.has(c));
+    b.addEventListener('click', () => { state.letters.has(c) ? state.letters.delete(c) : state.letters.add(c); refresh(); });
+    g.appendChild(b);
+  });
+  const ch = $('chips'); ch.innerHTML = '';
+  state.words.forEach(w => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = disp(w, state.setWords);
+    b.classList.toggle('on', state.activeWords.has(w)); b.setAttribute('aria-pressed', state.activeWords.has(w));
+    b.addEventListener('click', () => { state.activeWords.has(w) ? state.activeWords.delete(w) : state.activeWords.add(w); refresh(); });
+    ch.appendChild(b);
+  });
+  renderRec();
+}
+$('tail').addEventListener('input', e => { state.tail = +e.target.value; syncSliders(); draw(); });
+$('speed').addEventListener('input', e => { state.speed = +e.target.value; syncSliders(); });
+$('auto').addEventListener('change', e => { state.auto = e.target.checked; streak = 0; });
+$('lines').addEventListener('change', e => { state.lines = e.target.checked; draw(); });
+$('allOn').addEventListener('click', () => { state.letters = new Set(ALPHABET); refresh(); });
+$('allOff').addEventListener('click', () => { state.letters = new Set(); refresh(); });
+$('wordForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const w = $('wordInput').value.trim().toLowerCase();
+  if (w.length < 2 || !Array.from(w).every(c => ALPHABET.includes(c))) return setMsg('Žodį rašykite tik lietuviškomis raidėmis, nuo 2 iki 10 raidžių.', 'bad');
+  if (!state.words.includes(w)) state.words.push(w);
+  state.activeWords.add(w); $('wordInput').value = ''; refresh();
+});
+
+/* ---------- suvestinė ---------- */
+function summaryData() {
+  const judged = trials.filter(t => t.verdict !== null);
+  const by = d => { const a = judged.filter(t => t.display === d); return [a.filter(t => t.verdict).length, a.length]; };
+  const firstTry = judged.filter(t => t.display === 'dynamic' && t.verdict && t.replays === 0);
+  const items = {};
+  trials.forEach(t => {
+    const k = disp(t.text, t.set), it = items[k] = items[k] || { n: 0, j: 0, ok: 0, rep: 0 };
+    it.n++; it.rep += t.replays; if (t.verdict !== null) { it.j++; it.ok += t.verdict ? 1 : 0; }
+  });
+  return { shown: trials.length, dyn: by('dynamic'), sta: by('static'), minTail: firstTry.length ? Math.min(...firstTry.map(t => t.tail)) : null, items };
+}
+function renderSummary() {
+  const d = summaryData();
+  $('score').innerHTML = `<span class="pill">Rodyta <b>${d.shown}</b></span>` +
+    (d.dyn[1] ? `<span class="pill">Atpažinta <b>${d.dyn[0]} iš ${d.dyn[1]}</b></span>` : '') +
+    (d.sta[1] ? `<span class="pill">Statinis vaizdas <b>${d.sta[0]} iš ${d.sta[1]}</b></span>` : '') +
+    (d.minTail !== null ? `<span class="pill">Trumpiausia atpažinta uodegėlė <b>${d.minTail} %</b></span>` : '');
+  const share = it => it.j ? it.ok / it.j : 2;
+  const rows = Object.keys(d.items).sort((a, b) => share(d.items[a]) - share(d.items[b]))
+    .map(k => { const it = d.items[k]; return `<tr><td>${k}</td><td>${it.n}</td><td>${it.j ? it.ok + ' iš ' + it.j : '–'}</td><td>${it.rep}</td></tr>`; }).join('');
+  $('summary').innerHTML = rows
+    ? `<table><thead><tr><th>Kas rodyta</th><th>Kartų</th><th>Atpažinta</th><th>Pakartota</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<p class="hint">Čia atsiras rezultatai po pirmųjų atsakymų.</p>';
+}
+$('copySum').addEventListener('click', () => {
+  const d = summaryData();
+  let txt = `Taškiukas. Rodyta: ${d.shown}. Judantis taškiukas, atpažinta: ${d.dyn[0]} iš ${d.dyn[1]}. Statinis vaizdas, atpažinta: ${d.sta[0]} iš ${d.sta[1]}.` +
+    (d.minTail !== null ? ` Trumpiausia uodegėlė, su kuria atpažinta iš pirmo karto: ${d.minTail} %.` : '') + '\n';
+  Object.keys(d.items).forEach(k => { const it = d.items[k]; txt += `${k}: rodyta ${it.n}, atpažinta ${it.j ? it.ok + ' iš ' + it.j : '–'}, pakartota ${it.rep}\n`; });
+  const done = ok => { $('copySum').textContent = ok ? 'Nukopijuota' : 'Nepavyko nukopijuoti'; setTimeout(() => $('copySum').textContent = 'Kopijuoti suvestinę', 1800); };
+  try { navigator.clipboard.writeText(txt).then(() => done(true), () => done(false)); } catch (_) { done(false); }
+});
+$('resetSum').addEventListener('click', () => { trials.length = 0; streak = 0; renderSummary(); });
+
+new ResizeObserver(resize).observe(stage);
+refresh(); renderSummary(); toIdle(); resize();
+</script>
+</body>
+</html>
